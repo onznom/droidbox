@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#f5f5f4" id="metaThemeColor" />
+  <title>DROID32</title>
+  <style>
+    :root {
+      --bg: #f5f5f4;
+      --surface: #ffffff;
+      --surface-alt: #fafaf9;
+      --surface-inv: #111111;
+      --text: #111111;
+      --text-sec: #525252;
+      --text-muted: #737373;
+      --text-inv: #fafafa;
+      --border: #e5e5e5;
+      --border-strong: #111111;
+      --hover: #efefef;
+      --badge-bg: #f0f0ef;
+      --badge-fg: #262626;
+      --code-bg: #141414;
+      --code-fg: #e5e5e5;
+      --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface-alt: #1a1a1a;
+      --surface-inv: #f5f5f5;
+      --text: #f5f5f5;
+      --text-sec: #a3a3a3;
+      --text-muted: #737373;
+      --text-inv: #0a0a0a;
+      --border: #262626;
+      --border-strong: #f5f5f5;
+      --hover: #222222;
+      --badge-bg: #242424;
+      --badge-fg: #e5e5e5;
+      --code-bg: #050505;
+      --code-fg: #d4d4d4;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button, input, select { font-family: inherit; color: inherit; }
+
+    body.pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      z-index: 100;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      padding-top: var(--safe-t);
+      padding-bottom: var(--safe-b);
+    }
+
+    .topbar {
+      height: 54px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--surface-inv);
+      color: var(--text-inv);
+      display: grid;
+      place-items: center;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 6px; }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover, .icon-btn:active { background: var(--hover); }
+
+    .home-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .upload-card {
+      background: var(--surface);
+      border: 1.5px dashed var(--text-muted);
+      border-radius: 16px;
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+    .upload-card.dragover, .upload-card:active {
+      background: var(--hover);
+      border-color: var(--border-strong);
+    }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+    }
+
+    .upload-title { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .upload-sub { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 0 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-primary {
+      background: var(--surface-inv);
+      color: var(--text-inv);
+      border-color: var(--surface-inv);
+    }
+    .btn-sm { min-height: 34px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
+
+    .data-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .saved-section { display: none; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .saved-section.has-items { display: flex; }
+
+    .saved-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .app-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .app-avatar {
+      width: 38px; height: 38px; border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      display: grid; place-items: center;
+      font-family: var(--mono); font-weight: 700; font-size: 14px; flex-shrink: 0;
+    }
+    .app-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-meta { font-family: var(--mono); font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .env-chip {
+      align-self: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .runner-wrap { display: none; flex: 1; flex-direction: column; background: var(--surface-alt); }
+    .runner-wrap.active { display: flex; }
+
+    .runner-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      gap: 16px;
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .runner-status {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-sec);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .runner-box {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .runner-stage { font-family: var(--mono); font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
+    .runner-sub { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); }
+    .runner-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .softkey-bar {
+      height: 50px;
+      background: #111111;
+      color: #e5e5e5;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      border-top: 1px solid #262626;
+      flex-shrink: 0;
+    }
+
+    .softkey {
+      flex: 1; height: 100%; border: none; background: transparent;
+      color: #d4d4d4; font-size: 16px; cursor: pointer;
+    }
+    .softkey:active { background: #262626; color: #ffffff; }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-t);
+      padding-bottom: var(--safe-b);
+    }
+
+    .drawer-head {
+      height: 54px; padding: 0 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .drawer-title { font-size: 15px; font-weight: 700; margin: 0; }
+
+    .drawer-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      background: var(--surface); flex-shrink: 0;
+    }
+    .d-tab {
+      border: 1px solid transparent; background: transparent;
+      padding: 7px 6px; border-radius: 7px; font-size: 12.5px;
+      font-weight: 600; color: var(--text-sec); cursor: pointer;
+    }
+    .d-tab.active { background: var(--surface-inv); color: var(--text-inv); }
+
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .d-panel { display: none; flex-direction: column; gap: 12px; }
+    .d-panel.active { display: flex; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .card-title { margin: 0 0 10px; font-size: 13px; font-weight: 700; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { font-size: 12px; color: var(--text-sec); font-weight: 500; }
+
+    .input, .select {
+      width: 100%; min-height: 38px; padding: 0 10px; font-size: 13px;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface-alt); color: var(--text);
+    }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-flex; align-items: center; font-family: var(--mono);
+      font-size: 10.5px; padding: 2px 6px; border-radius: 4px;
+      background: var(--badge-bg); color: var(--badge-fg); border: 1px solid var(--border);
+    }
+    .mono { font-family: var(--mono); }
+
+    .log-box {
+      background: var(--code-bg); color: var(--code-fg); font-family: var(--mono);
+      font-size: 11px; border-radius: 8px; padding: 10px; height: 150px;
+      overflow-y: auto; line-height: 1.5;
+    }
+
+    pre.code-block {
+      margin: 8px 0 0; background: var(--code-bg); color: var(--code-fg);
+      font-family: var(--mono); font-size: 11px; padding: 10px;
+      border-radius: 8px; overflow-x: auto; line-height: 1.45;
+    }
+
+    .kv-row { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 6px; margin-bottom: 6px; }
+
+    .toast-wrap {
+      position: fixed; bottom: calc(18px + var(--safe-b)); left: 50%;
+      transform: translateX(-50%); display: flex; flex-direction: column;
+      gap: 6px; z-index: 80; pointer-events: none;
+    }
+    .toast {
+      background: var(--surface-inv); color: var(--text-inv);
+      padding: 9px 14px; border-radius: 8px; font-size: 12.5px;
+      white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" id="brandHomeBtn" title="홈으로">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <path d="M9 12h6M12 9v6"></path>
+          </svg>
+        </div>
+        <span>DROID32</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggleBtn" title="모노톤 테마 전환" aria-label="모노톤 테마 전환">
+          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="fullscreenBtn" title="전체화면 전환" aria-label="전체화면 전환">
+          <svg id="fsIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="openSettingsBtn" title="설정 및 진단" aria-label="설정 및 진단">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <input type="file" id="apkInput" accept=".apk,.zip" hidden />
+    <input type="file" id="importInput" accept=".json" hidden />
+
+    <main class="home-wrap" id="homeView">
+      <div class="upload-card" id="dropzone">
+        <div class="upload-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <div>
+          <p class="upload-title">APK 업로드</p>
+          <p class="upload-sub">파일을 선택하거나 여기에 드롭하세요</p>
+        </div>
+        <button class="btn btn-primary" id="pickApkBtn" type="button">파일 선택</button>
+      </div>
+
+      <div class="data-actions">
+        <button class="btn" id="importBtn" type="button">데이터 가져오기</button>
+        <button class="btn" id="backupBtn" type="button">전체 백업</button>
+      </div>
+
+      <div class="saved-section" id="savedSection">
+        <div class="saved-label">
+          <span>저장된 앱</span>
+          <span class="mono" id="savedCountText">0</span>
+        </div>
+        <div id="savedList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <div class="env-chip" id="homeEnvChip">ENV · 자동 감지 중...</div>
+    </main>
+
+    <section class="runner-wrap" id="runnerView">
+      <div class="runner-screen">
+        <div class="runner-status">
+          <span id="runPkgLabel">com.example</span>
+          <span id="runEnvBadge">API 19 · armeabi-v7a</span>
+        </div>
+
+        <div class="runner-box">
+          <div style="font-size:15px; font-weight:700;" id="runTitle">App</div>
+          <div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap;" id="runBadges"></div>
+          <div class="runner-stage" id="runStageVal">STAGE 1</div>
+          <div class="runner-sub" id="runMetaVal">SCORE 0 · SNAPSHOT 0</div>
+          <button class="btn btn-primary" id="stepBtn" type="button">진행 +1 (로컬 자동저장)</button>
+          <div class="runner-controls">
+            <button class="btn btn-sm" id="snapBtn" type="button">스냅샷 저장</button>
+            <button class="btn btn-sm" id="exportOneBtn" type="button">데이터 백업</button>
+          </div>
+          <div class="runner-sub" id="lastSavedLabel">마지막 저장: -</div>
+        </div>
+      </div>
+
+      <nav class="softkey-bar" aria-label="안드로이드 하단 버튼">
+        <button class="softkey" id="keyBack" aria-label="뒤로">◁</button>
+        <button class="softkey" id="keyHome" aria-label="홈">○</button>
+        <button class="softkey" id="keyMenu" aria-label="설정">□</button>
+      </nav>
+    </section>
+  </div>
+
+  <div class="drawer-backdrop" id="settingsBackdrop">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="설정 및 환경">
+      <div class="drawer-head">
+        <h2 class="drawer-title">설정</h2>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="닫기">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-tabs">
+        <button class="d-tab active" data-dtab="env">환경·설정</button>
+        <button class="d-tab" data-dtab="diag">진단·데이터</button>
+        <button class="d-tab" data-dtab="deploy">배포 정보</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="d-panel active" id="dpanel-env">
+          <div class="card">
+            <h3 class="card-title">자동 인식된 구동 환경</h3>
+            <table>
+              <tbody id="detectedEnvBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">커스텀 실행 설정</h3>
+            <div class="field">
+              <label for="sdkSelect">Android SDK 타겟</label>
+              <select class="select" id="sdkSelect">
+                <option value="14">API 14 (4.0 ICS)</option>
+                <option value="16">API 16 (4.1 Jelly Bean)</option>
+                <option value="19">API 19 (4.4 KitKat)</option>
+                <option value="21">API 21 (5.0 Lollipop)</option>
+                <option value="23">API 23 (6.0 Marshmallow)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="abiSelect">32-bit ABI 모드</label>
+              <select class="select" id="abiSelect">
+                <option value="armeabi-v7a">armeabi-v7a (32-bit ARM)</option>
+                <option value="armeabi">armeabi (ARMv5/v6)</option>
+                <option value="x86">x86 (32-bit Intel)</option>
+              </select>
+            </div>
+            <div class="toggle-row">
+              <span>진행 데이터 자동 저장</span>
+              <input type="checkbox" id="autoSaveToggle" style="accent-color:var(--text);" />
+            </div>
+            <div class="toggle-row">
+              <span>Web Worker APK 파싱</span>
+              <input type="checkbox" id="workerToggle" style="accent-color:var(--text);" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">테스트 / 저장소 관리</h3>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="btn btn-sm" id="addDemoBtn" type="button">데모 APK 샘플 추가</button>
+              <button class="btn btn-sm" id="clearAllBtn" type="button">로컬 저장소 전체 비우기</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-panel" id="dpanel-diag">
+          <div class="card">
+            <h3 class="card-title">선택된 APK 호환성 진단</h3>
+            <table>
+              <tbody id="apkDiagBody">
+                <tr><td style="color:var(--text-muted);">선택된 APK가 없습니다.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">앱 데이터 (/data/data)</h3>
+            <div id="kvList"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px; margin-top:8px;">
+              <input class="input mono" id="kvKeyInput" placeholder="key" />
+              <input class="input mono" id="kvValInput" placeholder="value" />
+              <button class="btn btn-sm" id="addKvBtn" type="button">저장</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h3 class="card-title" style="margin:0;">Logcat</h3>
+              <button class="btn btn-sm" id="clearLogBtn" type="button">지우기</button>
+            </div>
+            <div class="log-box" id="logBox"></div>
+          </div>
+        </div>
+
+        <div class="d-panel" id="dpanel-deploy">
+          <div class="card">
+            <h3 class="card-title">GitHub Pages 허용량 및 구조</h3>
+            <table>
+              <tbody>
+                <tr><td>게시 사이트 용량</td><td class="mono" style="text-align:right;">최대 1 GB</td></tr>
+                <tr><td>원본 저장소 권장</td><td class="mono" style="text-align:right;">1 GB 이하</td></tr>
+                <tr><td>월 대역폭 (소프트)</td><td class="mono" style="text-align:right;">100 GB / 월</td></tr>
+                <tr><td>빌드 제한 (소프트)</td><td class="mono" style="text-align:right;">시간당 10회</td></tr>
+                <tr><td>배포 타임아웃</td><td class="mono" style="text-align:right;">10분</td></tr>
+                <tr><td>백엔드/DB</td><td class="mono" style="text-align:right;">미지원 (로컬 DB)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3 class="card-title" style="margin:0;">자동 배포 (.github/workflows/deploy.yml)</h3>
+              <button class="btn btn-sm" id="copyWorkflowBtn" type="button">복사</button>
+            </div>
+            <pre class="code-block" id="workflowCode">name: Deploy to GitHub Pages
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+      - id: deployment
+        uses: actions/deploy-pages@v4</pre>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+
+      function lsGet(k, fb) {
+        try { const v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : fb; }
+        catch (e) { return fb; }
+      }
+      function lsSet(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+      }
+
+      const DB_NAME = 'droid32_mobile_db';
+      const STORE = 'apps';
+      let db = null;
+      const memApps = new Map();
+
+      function openDB() {
+        return new Promise((resolve) => {
+          if (typeof indexedDB === 'undefined') return resolve(null);
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const d = e.target.result;
+              if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'id' });
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+      }
+
+      async function dbPut(app) {
+        memApps.set(app.id, app);
+        if (!db) return;
+        return new Promise((res) => {
+          try {
+            const tx = db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).put(app);
+            tx.oncomplete = () => res(true);
+            tx.onerror = () => res(false);
+          } catch (e) { res(false); }
+        });
+      }
+
+      async function dbDel(id) {
+        memApps.delete(id);
+        if (!db) return;
+        return new Promise((res) => {
+          try {
+            const tx = db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).delete(id);
+            tx.oncomplete = () => res(true);
+            tx.onerror = () => res(false);
+          } catch (e) { res(false); }
+        });
+      }
+
+      async function dbClear() {
+        memApps.clear();
+        if (!db) return;
+        return new Promise((res) => {
+          try {
+            const tx = db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).clear();
+            tx.oncomplete = () => res(true);
+            tx.onerror = () => res(false);
+          } catch (e) { res(false); }
+        });
+      }
+
+      async function dbGetAll() {
+        if (!db) return Array.from(memApps.values());
+        return new Promise((res) => {
+          try {
+            const tx = db.transaction(STORE, 'readonly');
+            const req = tx.objectStore(STORE).getAll();
+            req.onsuccess = () => {
+              const list = req.result || [];
+              memApps.clear();
+              list.forEach((a) => memApps.set(a.id, a));
+              res(list);
+            };
+            req.onerror = () => res(Array.from(memApps.values()));
+          } catch (e) { res(Array.from(memApps.values())); }
+        });
+      }
+
+      function detectEnvironment() {
+        const ua = navigator.userAgent || '';
+        const isAndroid = /Android/i.test(ua);
+        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+        const isMobile = isAndroid || isIOS || /Mobi/i.test(ua) || (window.innerWidth <= 768 && ('ontouchstart' in window));
+        const os = isAndroid ? 'Android' : isIOS ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac OS X/i.test(ua) ? 'macOS' : /Linux/i.test(ua) ? 'Linux' : 'Unknown';
+        const browser = /Edg\//i.test(ua) ? 'Edge' : /Chrome\//i.test(ua) ? 'Chrome' : /Safari\//i.test(ua) ? 'Safari' : /Firefox\//i.test(ua) ? 'Firefox' : 'Browser';
+        return {
+          deviceType: isMobile ? 'Mobile' : 'Desktop',
+          os,
+          browser,
+          viewport: `${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio || 1}x`,
+          touch: ('ontouchstart' in window || navigator.maxTouchPoints > 0),
+          workerSupport: typeof Worker !== 'undefined',
+          indexedDB: typeof indexedDB !== 'undefined',
+          wasm: typeof WebAssembly !== 'undefined',
+          sharedArrayBuffer: typeof SharedArrayBuffer !== 'undefined',
+          crossOriginIsolated: !!window.crossOriginIsolated,
+        };
+      }
+
+      const envInfo = detectEnvironment();
+
+      const state = {
+        apps: [],
+        activeAppId: null,
+        running: false,
+        pseudoFs: false,
+        logs: [],
+        lastParserMode: '대기',
+        settings: lsGet('droid32_mobile_cfg', {
+          sdk: '19',
+          abi: envInfo.os === 'Android' ? 'armeabi-v7a' : 'x86',
+          theme: 'auto',
+          autoSave: true,
+          useWorker: true,
+        }),
+      };
+
+      const WORKER_SCRIPT = `
+        function findEOCD(bytes) {
+          const maxBack = Math.min(bytes.length, 65557);
+          for (let i = bytes.length - 22; i >= bytes.length - maxBack; i--) {
+            if (bytes[i] === 0x50 && bytes[i+1] === 0x4b && bytes[i+2] === 0x05 && bytes[i+3] === 0x06) return i;
+          }
+          return -1;
+        }
+        function readU16(b, o) { return b[o] | (b[o+1] << 8); }
+        function readU32(b, o) { return (b[o] | (b[o+1] << 8) | (b[o+2] << 16) | (b[o+3] << 24)) >>> 0; }
+        async function inflateRaw(slice) {
+          if (typeof DecompressionStream === 'undefined') throw new Error('DecompressionStream unsupported');
+          const ds = new DecompressionStream('deflate-raw');
+          const w = ds.writable.getWriter();
+          w.write(slice); w.close();
+          return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+        }
+        function parseAXML(axml) {
+          const r = { packageName: null, versionName: null, minSdk: null, targetSdk: null, permissions: [] };
+          if (axml.length < 36) return r;
+          const v = new DataView(axml.buffer, axml.byteOffset, axml.byteLength);
+          if (v.getUint16(0, true) !== 0x0003) return r;
+          const pOff = v.getUint16(2, true);
+          if (pOff + 28 > axml.length || v.getUint16(pOff, true) !== 0x0001) return r;
+          const pSize = v.getUint32(pOff + 4, true);
+          const count = v.getUint32(pOff + 8, true);
+          const isUtf8 = (v.getUint32(pOff + 16, true) & 256) !== 0;
+          const sStart = pOff + v.getUint32(pOff + 20, true);
+          const d8 = new TextDecoder('utf-8'), d16 = new TextDecoder('utf-16le');
+          const strs = [];
+          for (let i = 0; i < Math.min(count, 600); i++) {
+            const op = pOff + 28 + i * 4;
+            if (op + 4 > axml.length) break;
+            let p = sStart + v.getUint32(op, true);
+            if (p >= axml.length) { strs.push(''); continue; }
+            try {
+              if (isUtf8) {
+                if (axml[p++] & 128) p++;
+                let bl = axml[p++]; if (bl & 128) bl = ((bl & 127) << 8) | axml[p++];
+                strs.push(d8.decode(axml.subarray(p, p + bl)));
+              } else {
+                let cl = v.getUint16(p, true); p += 2;
+                if (cl & 32768) { cl = ((cl & 32767) << 16) | v.getUint16(p, true); p += 2; }
+                strs.push(d16.decode(axml.subarray(p, p + cl * 2)));
+              }
+            } catch (e) { strs.push(''); }
+          }
+          let cur = pOff + pSize;
+          while (cur + 8 <= axml.length) {
+            const ct = v.getUint16(cur, true), cs = v.getUint32(cur + 4, true);
+            if (cs < 8 || cur + cs > axml.length) break;
+            if (ct === 0x0102 && cs >= 36) {
+              const el = strs[v.getUint32(cur + 20, true)] || '';
+              const as = v.getUint16(cur + 24, true), az = v.getUint16(cur + 26, true) || 20, ac = v.getUint16(cur + 28, true);
+              const ab = cur + 16 + as;
+              for (let a = 0; a < ac; a++) {
+                const ap = ab + a * az;
+                if (ap + 20 > cur + cs) break;
+                const an = strs[v.getUint32(ap + 4, true)] || '';
+                const rv = v.getUint32(ap + 8, true);
+                const dt = axml[ap + 15], dv = v.getUint32(ap + 16, true);
+                if (el === 'manifest' && an === 'package' && rv < strs.length) r.packageName = strs[rv];
+                if (el === 'manifest' && an === 'versionName') r.versionName = rv < strs.length ? strs[rv] : String(dv);
+                if (el === 'uses-sdk' && an === 'minSdkVersion' && (dt === 16 || dt === 17)) r.minSdk = dv;
+                if (el === 'uses-sdk' && an === 'targetSdkVersion' && (dt === 16 || dt === 17)) r.targetSdk = dv;
+                if (el === 'uses-permission' && an === 'name' && rv < strs.length && r.permissions.length < 10) r.permissions.push(strs[rv]);
+              }
+            }
+            cur += cs;
+          }
+          return r;
+        }
+        self.onmessage = async (e) => {
+          try {
+            const { buffer, fileName, fileSize } = e.data;
+            const bytes = new Uint8Array(buffer);
+            const eocd = findEOCD(bytes);
+            if (eocd === -1) throw new Error('유효한 APK(ZIP) 파일이 아닙니다.');
+            const entries = readU16(bytes, eocd + 10);
+            let ptr = readU32(bytes, eocd + 16);
+            const dec = new TextDecoder('utf-8');
+            const abis = new Set(), soFiles = [], dexFiles = [];
+            let hasManifest = false, mEntry = null, uncomp = 0;
+            for (let i = 0; i < entries && ptr + 46 <= bytes.length; i++) {
+              if (readU32(bytes, ptr) !== 0x02014b50) break;
+              const method = readU16(bytes, ptr + 10);
+              const compSize = readU32(bytes, ptr + 20);
+              const uSize = readU32(bytes, ptr + 24);
+              const nLen = readU16(bytes, ptr + 28);
+              const eLen = readU16(bytes, ptr + 30);
+              const cLen = readU16(bytes, ptr + 32);
+              const lOff = readU32(bytes, ptr + 42);
+              const name = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nLen));
+              uncomp += uSize;
+              if (name === 'AndroidManifest.xml') { hasManifest = true; mEntry = { method, compSize, lOff }; }
+              else if (/^classes\\d*\\.dex$/.test(name)) dexFiles.push(name);
+              else if (name.startsWith('lib/') && name.endsWith('.so')) {
+                const parts = name.split('/');
+                if (parts.length >= 3) { abis.add(parts[1]); soFiles.push(name); }
+              }
+              ptr += 46 + nLen + eLen + cLen;
+            }
+            let mf = { packageName: null, versionName: null, minSdk: null, targetSdk: null, permissions: [] };
+            if (mEntry && mEntry.lOff + 30 <= bytes.length && readU32(bytes, mEntry.lOff) === 0x04034b50) {
+              const ln = readU16(bytes, mEntry.lOff + 26), le = readU16(bytes, mEntry.lOff + 28);
+              const start = mEntry.lOff + 30 + ln + le;
+              const raw = bytes.subarray(start, start + mEntry.compSize);
+              try {
+                const axml = mEntry.method === 0 ? raw : await inflateRaw(raw);
+                mf = parseAXML(axml);
+              } catch (_) {}
+            }
+            const abiList = Array.from(abis);
+            const has32 = abiList.some(a => ['armeabi','armeabi-v7a','x86','mips'].includes(a));
+            const has64 = abiList.some(a => ['arm64-v8a','x86_64'].includes(a));
+            const verdict = has32 && !has64 ? '32-bit 전용' : has32 && has64 ? '32/64-bit 혼합' : has64 ? '64-bit 전용' : '순수 DEX';
+            self.postMessage({ ok: true, data: { fileName, fileSize, uncomp, entries, hasManifest, dexFiles, abis: abiList, soFiles: soFiles.slice(0, 60), mf, verdict } });
+          } catch (err) {
+            self.postMessage({ ok: false, error: err.message || String(err) });
+          }
+        };
+      `;
+
+      function parseApkInWorker(file) {
+        return new Promise((resolve, reject) => {
+          if (!state.settings.useWorker || typeof Worker === 'undefined' || typeof Blob === 'undefined') {
+            reject(new Error('WORKER_DISABLED')); return;
+          }
+          let worker;
+          try {
+            const blob = new Blob([WORKER_SCRIPT], { type: 'application/javascript' });
+            const url = URL.createObjectURL(blob);
+            worker = new Worker(url);
+            worker.onmessage = (e) => {
+              URL.revokeObjectURL(url); worker.terminate();
+              if (e.data.ok) resolve({ ...e.data.data, mode: 'Web Worker' });
+              else reject(new Error(e.data.error));
+            };
+            worker.onerror = () => {
+              URL.revokeObjectURL(url); worker.terminate();
+              reject(new Error('WORKER_FAIL'));
+            };
+            file.arrayBuffer().then((buffer) => {
+              worker.postMessage({ buffer, fileName: file.name, fileSize: file.size }, [buffer]);
+            }).catch(reject);
+          } catch (e) {
+            if (worker) worker.terminate();
+            reject(new Error('WORKER_FAIL'));
+          }
+        });
+      }
+
+      async function parseApkMainThread(file) {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const maxBack = Math.min(bytes.length, 65557);
+        let eocd = -1;
+        for (let i = bytes.length - 22; i >= bytes.length - maxBack; i--) {
+          if (bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) { eocd = i; break; }
+        }
+        if (eocd === -1) throw new Error('유효한 APK(ZIP) 파일이 아닙니다.');
+        const u16 = (o) => bytes[o] | (bytes[o + 1] << 8);
+        const u32 = (o) => (bytes[o] | (bytes[o + 1] << 8) | (bytes[o + 2] << 16) | (bytes[o + 3] << 24)) >>> 0;
+        const entries = u16(eocd + 10);
+        let ptr = u32(eocd + 16);
+        const dec = new TextDecoder('utf-8');
+        const abis = new Set(), soFiles = [], dexFiles = [];
+        let hasManifest = false, uncomp = 0;
+        for (let i = 0; i < entries && ptr + 46 <= bytes.length; i++) {
+          if (u32(ptr) !== 0x02014b50) break;
+          uncomp += u32(ptr + 24);
+          const nLen = u16(ptr + 28), eLen = u16(ptr + 30), cLen = u16(ptr + 32);
+          const name = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nLen));
+          if (name === 'AndroidManifest.xml') hasManifest = true;
+          else if (/^classes\d*\.dex$/.test(name)) dexFiles.push(name);
+          else if (name.startsWith('lib/') && name.endsWith('.so')) {
+            const parts = name.split('/');
+            if (parts.length >= 3) { abis.add(parts[1]); soFiles.push(name); }
+          }
+          ptr += 46 + nLen + eLen + cLen;
+        }
+        const abiList = Array.from(abis);
+        const has32 = abiList.some((a) => ['armeabi', 'armeabi-v7a', 'x86', 'mips'].includes(a));
+        const has64 = abiList.some((a) => ['arm64-v8a', 'x86_64'].includes(a));
+        const verdict = has32 && !has64 ? '32-bit 전용' : has32 && has64 ? '32/64-bit 혼합' : has64 ? '64-bit 전용' : '순수 DEX';
+        return {
+          fileName: file.name, fileSize: file.size, uncomp, entries, hasManifest,
+          dexFiles, abis: abiList, soFiles: soFiles.slice(0, 60),
+          mf: { packageName: null, versionName: null, minSdk: null, targetSdk: null, permissions: [] },
+          verdict, mode: 'Main Thread',
+        };
+      }
+
+      async function handleApkFile(file) {
+        if (!file) return;
+        addLog(`파싱 시작: ${file.name}`);
+        try {
+          let parsed;
+          try { parsed = await parseApkInWorker(file); }
+          catch (e) {
+            if (e.message === 'WORKER_DISABLED' || e.message === 'WORKER_FAIL') parsed = await parseApkMainThread(file);
+            else throw e;
+          }
+          state.lastParserMode = parsed.mode;
+          const cleanName = file.name.replace(/\.(apk|zip)$/i, '');
+          const app = {
+            id: 'apk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: cleanName,
+            fileName: parsed.fileName,
+            sizeBytes: parsed.fileSize,
+            uncompressedBytes: parsed.uncomp,
+            entryCount: parsed.entries,
+            packageName: parsed.mf.packageName || `local.${cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '.')}`,
+            versionName: parsed.mf.versionName || '-',
+            minSdk: parsed.mf.minSdk,
+            targetSdk: parsed.mf.targetSdk,
+            permissions: parsed.mf.permissions,
+            hasManifest: parsed.hasManifest,
+            dexFiles: parsed.dexFiles,
+            abis: parsed.abis,
+            soFiles: parsed.soFiles,
+            verdict: parsed.verdict,
+            parserMode: parsed.mode,
+            progress: { stage: 1, score: 0 },
+            kv: { stage: '1', score: '0' },
+            snapshots: [],
+            lastSavedAt: new Date().toISOString(),
+          };
+          await dbPut(app);
+          state.apps.unshift(app);
+          state.activeAppId = app.id;
+          lsSet('droid32_last_id', app.id);
+          state.running = true;
+          addLog(`완료 (${parsed.mode}): ${app.packageName} / ${app.verdict}`);
+          toast(`${app.name} 로드됨 (${parsed.mode})`);
+          render();
+        } catch (err) {
+          addLog(`오류: ${err.message}`);
+          toast(err.message);
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function fmtBytes(n) {
+        if (!n || n < 1024) return (n || 0) + ' B';
+        if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+        return (n / 1048576).toFixed(2) + ' MB';
+      }
+      function addLog(msg) {
+        const ts = new Date().toTimeString().slice(0, 8);
+        state.logs.push(`[${ts}] ${msg}`);
+        if (state.logs.length > 120) state.logs.shift();
+        renderLogs();
+      }
+      function toast(msg) {
+        const w = $('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast'; el.textContent = msg;
+        w.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .2s'; setTimeout(() => el.remove(), 220); }, 2000);
+      }
+      function getActive() { return state.apps.find((a) => a.id === state.activeAppId) || null; }
+      function downloadJson(name, obj) {
+        const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      async function copyText(text) {
+        try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); toast('복사했습니다.'); return; } } catch (e) {}
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast('복사했습니다.'); } catch (e) { toast('직접 복사해주세요.'); }
+        ta.remove();
+      }
+
+      function isNativeFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+      function toggleFullscreen() {
+        const el = document.documentElement;
+        if (isNativeFs()) {
+          (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+          document.body.classList.remove('pseudo-fullscreen');
+          state.pseudoFs = false; return;
+        }
+        if (state.pseudoFs) {
+          document.body.classList.remove('pseudo-fullscreen');
+          state.pseudoFs = false; updateFsIcon(); return;
+        }
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+          try {
+            const p = req.call(el);
+            if (p && p.catch) p.catch(() => { document.body.classList.add('pseudo-fullscreen'); state.pseudoFs = true; updateFsIcon(); });
+          } catch (e) { document.body.classList.add('pseudo-fullscreen'); state.pseudoFs = true; }
+        } else {
+          document.body.classList.add('pseudo-fullscreen'); state.pseudoFs = true;
+        }
+        updateFsIcon();
+      }
+      function updateFsIcon() {
+        const active = isNativeFs() || state.pseudoFs;
+        $('fsIcon').innerHTML = active
+          ? '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"></path>'
+          : '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>';
+      }
+      document.addEventListener('fullscreenchange', updateFsIcon);
+      document.addEventListener('webkitfullscreenchange', updateFsIcon);
+
+      function renderLogs() {
+        const box = $('logBox');
+        box.textContent = state.logs.join('\n') || '로그 없음';
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function render() {
+        const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const resolvedTheme = state.settings.theme === 'auto' ? (sysDark ? 'dark' : 'light') : state.settings.theme;
+        document.documentElement.setAttribute('data-theme', resolvedTheme);
+        $('metaThemeColor').setAttribute('content', resolvedTheme === 'dark' ? '#0a0a0a' : '#f5f5f4');
+        const ti = $('themeIcon');
+        if (ti) {
+          ti.innerHTML = resolvedTheme === 'dark'
+            ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'
+            : '<circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>';
+        }
+
+        const app = getActive();
+        const showRunner = state.running && !!app;
+        $('homeView').style.display = showRunner ? 'none' : 'flex';
+        $('runnerView').classList.toggle('active', showRunner);
+        $('homeEnvChip').textContent = `${envInfo.deviceType} · ${envInfo.os} · ${envInfo.workerSupport && state.settings.useWorker ? 'Worker ON' : 'Main Thread'}`;
+
+        const savedSec = $('savedSection');
+        savedSec.classList.toggle('has-items', state.apps.length > 0);
+        $('savedCountText').textContent = `${state.apps.length}`;
+        $('savedList').innerHTML = state.apps.map((a) => `
+          <div class="app-row">
+            <div class="app-row-left">
+              <div class="app-avatar">${escapeHtml((a.name || 'A')[0].toUpperCase())}</div>
+              <div style="min-width:0;">
+                <div class="app-name">${escapeHtml(a.name)}</div>
+                <div class="app-meta">${escapeHtml(a.verdict)} · STAGE ${a.progress.stage}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button class="btn btn-primary btn-sm" data-launch="${a.id}" type="button">실행</button>
+              <button class="btn btn-sm" data-del="${a.id}" type="button">삭제</button>
+            </div>
+          </div>
+        `).join('');
+
+        $('savedList').querySelectorAll('[data-launch]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.activeAppId = b.getAttribute('data-launch');
+            lsSet('droid32_last_id', state.activeAppId);
+            state.running = true; addLog(`실행: ${getActive()?.packageName}`); render();
+          });
+        });
+        $('savedList').querySelectorAll('[data-del]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const id = b.getAttribute('data-del');
+            await dbDel(id);
+            state.apps = state.apps.filter((x) => x.id !== id);
+            if (state.activeAppId === id) { state.activeAppId = state.apps[0]?.id || null; state.running = false; }
+            toast('삭제되었습니다.'); render();
+          });
+        });
+
+        if (app) {
+          $('runPkgLabel').textContent = app.packageName;
+          $('runEnvBadge').textContent = `API ${state.settings.sdk} · ${state.settings.abi}`;
+          $('runTitle').textContent = app.name;
+          const b = [`<span class="badge">${escapeHtml(app.verdict)}</span>`];
+          if (app.minSdk) b.push(`<span class="badge">minSdk ${app.minSdk}</span>`);
+          b.push(`<span class="badge">${app.dexFiles.length} DEX</span>`);
+          if (app.soFiles.length) b.push(`<span class="badge">${app.soFiles.length} SO</span>`);
+          $('runBadges').innerHTML = b.join('');
+          $('runStageVal').textContent = `STAGE ${app.progress.stage}`;
+          $('runMetaVal').textContent = `SCORE ${app.progress.score} · SNAPSHOT ${(app.snapshots || []).length}`;
+          $('lastSavedLabel').textContent = `마지막 저장: ${app.lastSavedAt ? new Date(app.lastSavedAt).toLocaleTimeString('ko-KR') : '-'}`;
+        }
+
+        $('sdkSelect').value = state.settings.sdk;
+        $('abiSelect').value = state.settings.abi;
+        $('autoSaveToggle').checked = !!state.settings.autoSave;
+        $('workerToggle').checked = !!state.settings.useWorker;
+
+        const eRows = [
+          ['기기 / OS', `${envInfo.deviceType} / ${envInfo.os}`],
+          ['브라우저', envInfo.browser],
+          ['뷰포트 / DPR', envInfo.viewport],
+          ['터치 입력', envInfo.touch ? '지원' : '미지원'],
+          ['Web Worker', envInfo.workerSupport ? '지원' : '미지원'],
+          ['최근 파싱 모드', state.lastParserMode],
+          ['IndexedDB', envInfo.indexedDB ? '지원' : '미지원'],
+          ['WebAssembly', envInfo.wasm ? '지원' : '미지원'],
+          ['SharedArrayBuffer', envInfo.sharedArrayBuffer ? '활성' : '비활성'],
+          ['crossOriginIsolated', envInfo.crossOriginIsolated ? 'true' : 'false'],
+        ];
+        $('detectedEnvBody').innerHTML = eRows.map(([k, v]) => `<tr><td style="color:var(--text-sec);">${k}</td><td class="mono" style="text-align:right;">${escapeHtml(v)}</td></tr>`).join('');
+
+        if (!app) {
+          $('apkDiagBody').innerHTML = `<tr><td style="color:var(--text-muted);">선택된 APK가 없습니다.</td></tr>`;
+          $('kvList').innerHTML = `<div style="font-size:12px; color:var(--text-muted);">선택된 앱 없음</div>`;
+        } else {
+          const rows = [
+            ['패키지', app.packageName],
+            ['판정', app.verdict],
+            ['SDK (min/target)', `${app.minSdk ?? '-'} / ${app.targetSdk ?? '-'}`],
+            ['크기', fmtBytes(app.sizeBytes)],
+            ['ABI', app.abis.length ? app.abis.join(', ') : '없음'],
+            ['SO 수', `${app.soFiles.length}개`],
+            ['파싱 방식', app.parserMode || '-'],
+          ];
+          $('apkDiagBody').innerHTML = rows.map(([k, v]) => `<tr><td style="color:var(--text-sec);">${k}</td><td class="mono" style="text-align:right; word-break:break-all;">${escapeHtml(v)}</td></tr>`).join('');
+
+          const kvs = Object.entries(app.kv || {});
+          $('kvList').innerHTML = kvs.length ? kvs.map(([k, v]) => `
+            <div class="kv-row">
+              <input class="input mono" value="${escapeHtml(k)}" readonly style="opacity:.8;" />
+              <input class="input mono" data-kv-edit="${escapeHtml(k)}" value="${escapeHtml(v)}" />
+              <button class="btn btn-sm" data-kv-del="${escapeHtml(k)}" type="button">삭제</button>
+            </div>
+          `).join('') : `<div style="font-size:12px; color:var(--text-muted);">저장된 키-값 없음</div>`;
+
+          $('kvList').querySelectorAll('[data-kv-edit]').forEach((inp) => {
+            inp.addEventListener('change', async (e) => {
+              app.kv[e.target.getAttribute('data-kv-edit')] = e.target.value;
+              app.lastSavedAt = new Date().toISOString();
+              if (state.settings.autoSave) await dbPut(app);
+              render();
+            });
+          });
+          $('kvList').querySelectorAll('[data-kv-del]').forEach((btn) => {
+            btn.addEventListener('click', async (e) => {
+              delete app.kv[e.target.getAttribute('data-kv-del')];
+              app.lastSavedAt = new Date().toISOString();
+              if (state.settings.autoSave) await dbPut(app);
+              render();
+            });
+          });
+        }
+      }
+
+      $('brandHomeBtn').addEventListener('click', () => { state.running = false; render(); });
+      $('fullscreenBtn').addEventListener('click', toggleFullscreen);
+      $('openSettingsBtn').addEventListener('click', () => $('settingsBackdrop').classList.add('open'));
+      $('closeSettingsBtn').addEventListener('click', () => $('settingsBackdrop').classList.remove('open'));
+      $('settingsBackdrop').addEventListener('click', (e) => { if (e.target === $('settingsBackdrop')) $('settingsBackdrop').classList.remove('open'); });
+
+      document.querySelectorAll('.d-tab').forEach((t) => {
+        t.addEventListener('click', () => {
+          const target = t.getAttribute('data-dtab');
+          document.querySelectorAll('.d-tab').forEach((x) => x.classList.toggle('active', x === t));
+          document.querySelectorAll('.d-panel').forEach((p) => p.classList.toggle('active', p.id === 'dpanel-' + target));
+        });
+      });
+
+      const apkInp = $('apkInput');
+      $('pickApkBtn').addEventListener('click', (e) => { e.stopPropagation(); apkInp.click(); });
+      $('dropzone').addEventListener('click', () => apkInp.click());
+      apkInp.addEventListener('change', (e) => { const f = e.target.files[0]; if (f) handleApkFile(f); apkInp.value = ''; });
+      $('dropzone').addEventListener('dragover', (e) => { e.preventDefault(); $('dropzone').classList.add('dragover'); });
+      $('dropzone').addEventListener('dragleave', () => $('dropzone').classList.remove('dragover'));
+      $('dropzone').addEventListener('drop', (e) => { e.preventDefault(); $('dropzone').classList.remove('dragover'); const f = e.dataTransfer?.files?.[0]; if (f) handleApkFile(f); });
+
+      const impInp = $('importInput');
+      $('importBtn').addEventListener('click', () => impInp.click());
+      impInp.addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        try {
+          const data = JSON.parse(await f.text());
+          const list = Array.isArray(data.apps) ? data.apps : [data];
+          for (const item of list) {
+            if (!item?.id || !item?.packageName) continue;
+            await dbPut(item);
+            const i = state.apps.findIndex((a) => a.id === item.id);
+            if (i >= 0) state.apps[i] = item; else state.apps.unshift(item);
+          }
+          if (state.apps.length) state.activeAppId = state.apps[0].id;
+          toast(`${list.length}개 데이터 복원 완료`); addLog(`백업 복원: ${list.length}건`); render();
+        } catch (err) { toast('올바른 JSON 파일이 아닙니다.'); }
+        impInp.value = '';
+      });
+
+      $('backupBtn').addEventListener('click', () => {
+        if (!state.apps.length) return toast('백업할 데이터가 없습니다.');
+        downloadJson('droid32-backup.json', { version: 2, exportedAt: new Date().toISOString(), apps: state.apps });
+        toast('전체 백업 파일을 저장했습니다.');
+      });
+
+      $('stepBtn').addEventListener('click', async () => {
+        const app = getActive(); if (!app) return;
+        app.progress.stage += 1; app.progress.score += 100;
+        app.kv.stage = String(app.progress.stage); app.kv.score = String(app.progress.score);
+        app.lastSavedAt = new Date().toISOString();
+        if (state.settings.autoSave) await dbPut(app);
+        addLog(`진행 저장: STAGE ${app.progress.stage}`); render();
+      });
+
+      $('snapBtn').addEventListener('click', async () => {
+        const app = getActive(); if (!app) return;
+        app.snapshots = app.snapshots || [];
+        app.snapshots.push({ ts: new Date().toISOString(), stage: app.progress.stage, score: app.progress.score });
+        app.lastSavedAt = new Date().toISOString();
+        await dbPut(app); toast(`스냅샷 #${app.snapshots.length} 저장됨`); render();
+      });
+
+      $('exportOneBtn').addEventListener('click', () => {
+        const app = getActive(); if (!app) return;
+        downloadJson(`${app.packageName}.json`, app); toast('앱 데이터 백업 완료');
+      });
+
+      $('keyBack').addEventListener('click', () => { state.running = false; render(); });
+      $('keyHome').addEventListener('click', () => { state.running = false; render(); });
+      $('keyMenu').addEventListener('click', () => $('settingsBackdrop').classList.add('open'));
+
+      function saveCfg() { lsSet('droid32_mobile_cfg', state.settings); render(); }
+      $('sdkSelect').addEventListener('change', (e) => { state.settings.sdk = e.target.value; saveCfg(); });
+      $('abiSelect').addEventListener('change', (e) => { state.settings.abi = e.target.value; saveCfg(); });
+      $('themeToggleBtn').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        state.settings.theme = cur === 'dark' ? 'light' : 'dark';
+        saveCfg();
+        toast(state.settings.theme === 'dark' ? '다크 모노톤' : '라이트 모노톤');
+      });
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onSysTheme = () => { if (state.settings.theme === 'auto') render(); };
+        if (mq.addEventListener) mq.addEventListener('change', onSysTheme);
+        else if (mq.addListener) mq.addListener(onSysTheme);
+      }
+      $('autoSaveToggle').addEventListener('change', (e) => { state.settings.autoSave = e.target.checked; saveCfg(); });
+      $('workerToggle').addEventListener('change', (e) => { state.settings.useWorker = e.target.checked; saveCfg(); });
+
+      $('addDemoBtn').addEventListener('click', async () => {
+        const demo = {
+          id: 'demo_' + Date.now(), name: '레거시 노트 (ARMv7 데모)', fileName: 'legacy-notes.apk',
+          sizeBytes: 4281920, uncompressedBytes: 9120400, entryCount: 318,
+          packageName: 'org.legacy.notes32', versionName: '2.1.4', minSdk: 14, targetSdk: 19,
+          permissions: ['android.permission.WRITE_EXTERNAL_STORAGE'], hasManifest: true,
+          dexFiles: ['classes.dex'], abis: ['armeabi-v7a'], soFiles: ['lib/armeabi-v7a/libnotescore.so'],
+          verdict: '32-bit 전용', parserMode: 'Demo',
+          progress: { stage: 1, score: 0 }, kv: { stage: '1', score: '0' },
+          snapshots: [], lastSavedAt: new Date().toISOString(),
+        };
+        await dbPut(demo); state.apps.unshift(demo); state.activeAppId = demo.id; state.running = true;
+        $('settingsBackdrop').classList.remove('open'); toast('데모 샘플을 추가했습니다.'); render();
+      });
+
+      $('clearAllBtn').addEventListener('click', async () => {
+        await dbClear(); state.apps = []; state.activeAppId = null; state.running = false;
+        toast('로컬 저장소를 비웠습니다.'); render();
+      });
+
+      $('addKvBtn').addEventListener('click', async () => {
+        const app = getActive(); if (!app) return toast('앱을 먼저 선택하세요.');
+        const k = $('kvKeyInput').value.trim(), v = $('kvValInput').value.trim();
+        if (!k) return;
+        app.kv[k] = v; app.lastSavedAt = new Date().toISOString();
+        await dbPut(app); $('kvKeyInput').value = ''; $('kvValInput').value = ''; render();
+      });
+
+      $('clearLogBtn').addEventListener('click', () => { state.logs = []; renderLogs(); });
+      $('copyWorkflowBtn').addEventListener('click', () => copyText($('workflowCode').textContent));
+
+      async function init() {
+        db = await openDB();
+        state.apps = await dbGetAll();
+        const lastId = lsGet('droid32_last_id', null);
+        if (lastId && state.apps.some((a) => a.id === lastId)) state.activeAppId = lastId;
+        else if (state.apps.length) state.activeAppId = state.apps[0].id;
+        addLog(`부팅 완료 · ${envInfo.deviceType}/${envInfo.os} · ${envInfo.browser}`);
+        render();
+      }
+      init();
+    })();
+  </script>
+</body>
+</html>
