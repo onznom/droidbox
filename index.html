@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#f5f5f4" id="metaThemeColor" />
-  <title>DROID32 — Web v86 Android Runner</title>
+  <title>DROID32</title>
   <script src="https://cdn.jsdelivr.net/npm/v86@0.5.472/build/libv86.js"></script>
   <style>
     :root {
@@ -80,7 +80,6 @@
       padding-bottom: var(--safe-b);
     }
 
-    /* Topbar */
     .topbar {
       height: 54px;
       padding: 0 14px;
@@ -130,7 +129,6 @@
     }
     .icon-btn:hover, .icon-btn:active { background: var(--hover); }
 
-    /* Home View */
     .home-wrap {
       flex: 1;
       width: 100%;
@@ -147,7 +145,7 @@
       background: var(--surface);
       border: 1.5px dashed var(--text-muted);
       border-radius: 16px;
-      padding: 30px 18px;
+      padding: 28px 18px;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -216,6 +214,20 @@
       justify-content: space-between;
       gap: 8px;
       font-size: 12.5px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--surface-inv);
+      transition: width 0.2s ease;
     }
 
     .env-chip {
@@ -433,7 +445,6 @@
 </head>
 <body>
   <div class="app">
-    <!-- Minimal Header -->
     <header class="topbar">
       <div class="brand" id="brandHomeBtn" title="홈으로">
         <div class="brand-mark" aria-hidden="true">
@@ -466,13 +477,27 @@
       </div>
     </header>
 
-    <!-- Hidden File Inputs -->
     <input type="file" id="imageInput" accept=".iso,.img,.bin,.zst" hidden />
     <input type="file" id="apkInput" accept=".apk,.zip" hidden />
     <input type="file" id="stateInput" accept=".bin,.zst" hidden />
 
-    <!-- HOME VIEW: Minimal Upload / Boot / Import-Backup -->
+    <!-- HOME VIEW -->
     <main class="home-wrap" id="homeView">
+      <!-- Built-in GitHub Pages Chunked Image Card (shown only when chunks/manifest.json exists) -->
+      <div class="status-card" id="repoChunkCard" style="display:none;">
+        <div class="status-row">
+          <span style="font-weight:700;" id="repoChunkTitle">저장소 내장 이미지</span>
+          <span class="badge" id="repoChunkBadge">READY</span>
+        </div>
+        <div class="status-row" style="font-size:11.5px; color:var(--text-muted);">
+          <span class="mono" id="repoChunkMeta">-</span>
+        </div>
+        <div class="progress-bar" id="chunkProgressWrap" style="display:none;">
+          <div class="progress-fill" id="chunkProgressFill"></div>
+        </div>
+        <button class="btn btn-primary" id="bootRepoChunksBtn" type="button">내장 이미지로 바로 부팅</button>
+      </div>
+
       <div class="upload-card" id="dropzone">
         <div class="upload-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
@@ -482,14 +507,14 @@
           </svg>
         </div>
         <div>
-          <p class="upload-title">Android-x86 이미지 / 스냅샷 부팅</p>
-          <p class="upload-sub">.iso · .img · .bin/.zst 선택 또는 드롭 (v86 WASM)</p>
+          <p class="upload-title">이미지 / 스냅샷 부팅</p>
+          <p class="upload-sub">.iso · .img · .bin/.zst 선택 또는 드롭</p>
         </div>
-        <button class="btn btn-primary" id="pickImageBtn" type="button">이미지 선택 후 부팅</button>
+        <button class="btn btn-primary" id="pickImageBtn" type="button">파일 선택 후 부팅</button>
       </div>
 
       <div class="grid-2">
-        <button class="btn" id="pickApkBtn" type="button">APK 선택 / 진단</button>
+        <button class="btn" id="pickApkBtn" type="button">APK 선택 / 주입</button>
         <button class="btn" id="restoreLocalBtn" type="button" disabled>로컬 스냅샷 이어하기</button>
       </div>
 
@@ -517,6 +542,7 @@
       <div class="vm-toolbar">
         <span class="mono" style="font-size:11px; color:#a3a3a3;" id="vmStatusText">BOOTING</span>
         <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" id="vmInjectApkBtn" type="button">APK 주입</button>
           <button class="btn btn-sm" id="vmSaveLocalBtn" type="button">로컬 저장</button>
           <button class="btn btn-sm" id="vmExportBtn" type="button">백업(.bin)</button>
           <button class="btn btn-sm" id="vmStopBtn" type="button">종료</button>
@@ -559,11 +585,10 @@
       <div class="drawer-tabs">
         <button class="d-tab active" data-dtab="vm">VM·환경</button>
         <button class="d-tab" data-dtab="diag">APK 진단</button>
-        <button class="d-tab" data-dtab="guide">ARMv7·배포</button>
+        <button class="d-tab" data-dtab="guide">청크·배포</button>
       </div>
 
       <div class="drawer-body">
-        <!-- TAB 1: VM & ENV -->
         <div class="d-panel active" id="dpanel-vm">
           <div class="card">
             <h3 class="card-title">자동 인식된 구동 환경</h3>
@@ -613,13 +638,15 @@
           </div>
 
           <div class="card">
-            <h3 class="card-title">로컬 스냅샷 저장소</h3>
+            <h3 class="card-title">로컬 캐시 / 스냅샷 저장소</h3>
             <div style="font-size:12px; color:var(--text-sec); margin-bottom:8px;" id="localSnapStatus">저장된 스냅샷 없음</div>
-            <button class="btn btn-sm" id="clearSnapBtn" type="button">로컬 스냅샷 삭제</button>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm" id="clearSnapBtn" type="button">스냅샷 삭제</button>
+              <button class="btn btn-sm" id="clearChunkCacheBtn" type="button">청크 캐시 비우기</button>
+            </div>
           </div>
         </div>
 
-        <!-- TAB 2: APK DIAGNOSTICS -->
         <div class="d-panel" id="dpanel-diag">
           <div class="card">
             <h3 class="card-title">APK 아키텍처 진단 (Web Worker)</h3>
@@ -644,56 +671,24 @@
           </div>
         </div>
 
-        <!-- TAB 3: ARMV7 & DEPLOY -->
         <div class="d-panel" id="dpanel-guide">
           <div class="card">
-            <h3 class="card-title">armeabi-v7a 앱 구동 절차 (Android-x86 4.4)</h3>
+            <h3 class="card-title">GitHub Pages 50MB 청크 내장 방법</h3>
             <div style="font-size:12px; color:var(--text-sec); line-height:1.6;">
-              1. <strong>Android-x86 4.4-r2 (.iso 또는 .img)</strong> 이미지를 선택해 부팅합니다 (부팅 메뉴에서 <code>VESA</code> 모드 권장).<br />
-              2. <code>armeabi-v7a</code> 전용 앱 실행을 위해 Android-x86 설정 → <strong>Apps compatibility → Enable native bridge (libhoudini)</strong>를 활성화해야 합니다.<br />
-              3. 부팅·설치가 끝난 뒤 상단 <strong>로컬 저장</strong> 또는 <strong>백업(.bin)</strong>을 누르면, 다음부터는 부팅을 기다리지 않고 <strong>스냅샷 이어하기</strong>로 바로 재개됩니다.
+              1. 동봉된 <code>split_for_gh_pages.bat</code>(또는 <code>.py</code>)에 <code>.iso</code>·<code>.img</code>·<code>.bin</code> 파일을 끌어다 놓습니다.<br />
+              2. <code>chunks/</code> 폴더에 45 MB 조각과 <code>manifest.json</code>이 자동 생성됩니다.<br />
+              3. 그대로 <code>git push</code>하면 홈 화면에 <strong>내장 이미지로 바로 부팅</strong> 버튼이 활성화되며, 한 번 받은 조각은 브라우저 IndexedDB에 캐싱됩니다.
             </div>
           </div>
 
           <div class="card">
-            <h3 class="card-title">GitHub Pages 한도</h3>
-            <table>
-              <tbody>
-                <tr><td>게시 사이트 용량</td><td class="mono" style="text-align:right;">최대 1 GB</td></tr>
-                <tr><td>월 대역폭 (소프트)</td><td class="mono" style="text-align:right;">100 GB / 월</td></tr>
-                <tr><td>로컬 업로드/스냅샷</td><td class="mono" style="text-align:right;">브라우저 IndexedDB</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h3 class="card-title" style="margin:0;">자동 배포 (.github/workflows/deploy.yml)</h3>
-              <button class="btn btn-sm" id="copyWorkflowBtn" type="button">복사</button>
+            <h3 class="card-title">9p 공유 폴더로 APK 설치하기</h3>
+            <div style="font-size:12px; color:var(--text-sec); line-height:1.6;">
+              APK를 선택한 뒤 VM 상단의 <strong>APK 주입</strong>을 누르면 v86 9p 가상 디스크(<code>/app.apk</code>)에 파일이 기록됩니다. Android-x86 터미널에서 아래 명령으로 마운트·설치할 수 있습니다:
+              <pre class="code-block">mkdir -p /mnt/host
+mount -t 9p -o trans=virtio host9p /mnt/host
+pm install /mnt/host/app.apk</pre>
             </div>
-            <pre class="code-block" id="workflowCode">name: Deploy to GitHub Pages
-on:
-  push:
-    branches: ["main"]
-  workflow_dispatch:
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: "."
-      - id: deployment
-        uses: actions/deploy-pages@v4</pre>
           </div>
         </div>
       </div>
@@ -722,9 +717,10 @@ jobs:
         try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
       }
 
-      // ---------- IndexedDB for Real VM State Snapshots ----------
-      const DB_NAME = 'droid32_v86_db';
-      const STORE = 'snapshots';
+      // ---------- IndexedDB (Snapshots + Assembled Chunk Cache) ----------
+      const DB_NAME = 'droid32_v86_db_v2';
+      const STORE_SNAP = 'snapshots';
+      const STORE_CACHE = 'chunk_cache';
       let db = null;
 
       function openDB() {
@@ -734,7 +730,8 @@ jobs:
             const req = indexedDB.open(DB_NAME, 1);
             req.onupgradeneeded = (e) => {
               const d = e.target.result;
-              if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'id' });
+              if (!d.objectStoreNames.contains(STORE_SNAP)) d.createObjectStore(STORE_SNAP, { keyPath: 'id' });
+              if (!d.objectStoreNames.contains(STORE_CACHE)) d.createObjectStore(STORE_CACHE, { keyPath: 'id' });
             };
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => resolve(null);
@@ -742,43 +739,43 @@ jobs:
         });
       }
 
-      function saveSnapshotToDB(record) {
+      function dbPut(storeName, record) {
         if (!db) return Promise.resolve(false);
         return new Promise((res) => {
           try {
-            const tx = db.transaction(STORE, 'readwrite');
-            tx.objectStore(STORE).put(record);
+            const tx = db.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).put(record);
             tx.oncomplete = () => res(true);
             tx.onerror = () => res(false);
           } catch (e) { res(false); }
         });
       }
 
-      function loadSnapshotFromDB() {
+      function dbGet(storeName, id) {
         if (!db) return Promise.resolve(null);
         return new Promise((res) => {
           try {
-            const tx = db.transaction(STORE, 'readonly');
-            const req = tx.objectStore(STORE).get('latest');
+            const tx = db.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).get(id);
             req.onsuccess = () => res(req.result || null);
             req.onerror = () => res(null);
           } catch (e) { res(null); }
         });
       }
 
-      function clearSnapshotFromDB() {
+      function dbClear(storeName) {
         if (!db) return Promise.resolve(false);
         return new Promise((res) => {
           try {
-            const tx = db.transaction(STORE, 'readwrite');
-            tx.objectStore(STORE).clear();
+            const tx = db.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).clear();
             tx.oncomplete = () => res(true);
             tx.onerror = () => res(false);
           } catch (e) { res(false); }
         });
       }
 
-      // ---------- Auto-Detect Environment ----------
+      // ---------- Environment Detection ----------
       function detectEnv() {
         const ua = navigator.userAgent || '';
         const isAndroid = /Android/i.test(ua);
@@ -791,11 +788,9 @@ jobs:
           os,
           browser,
           viewport: `${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio || 1}x`,
-          v86Loaded: typeof window.V86 === 'function',
           wasm: typeof WebAssembly !== 'undefined',
           worker: typeof Worker !== 'undefined',
           indexedDB: typeof indexedDB !== 'undefined',
-          sharedArrayBuffer: typeof SharedArrayBuffer !== 'undefined',
         };
       }
 
@@ -806,7 +801,9 @@ jobs:
         vmRunning: false,
         pseudoFs: false,
         apkInfo: null,
+        apkBytes: null,
         localSnapMeta: null,
+        repoManifest: null,
         logs: [],
         cfg: lsGet('droid32_v86_cfg', {
           theme: 'auto',
@@ -824,26 +821,95 @@ jobs:
         if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
         return (n / 1048576).toFixed(2) + ' MB';
       }
-
       function escapeHtml(s) {
         return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
-
       function addLog(msg) {
         const ts = new Date().toTimeString().slice(0, 8);
         state.logs.push(`[${ts}] ${msg}`);
-        if (state.logs.length > 120) state.logs.shift();
+        if (state.logs.length > 140) state.logs.shift();
         $('logBox').textContent = state.logs.join('\n');
         $('logBox').scrollTop = $('logBox').scrollHeight;
       }
-
       function toast(msg) {
         const w = $('toastWrap');
         const el = document.createElement('div');
-        el.className = 'toast';
-        el.textContent = msg;
+        el.className = 'toast'; el.textContent = msg;
         w.appendChild(el);
-        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .2s'; setTimeout(() => el.remove(), 220); }, 2200);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .2s'; setTimeout(() => el.remove(), 220); }, 2300);
+      }
+
+      // ---------- 50MB-Safe GitHub Pages Chunk Loader ----------
+      async function probeRepoChunks() {
+        try {
+          const res = await fetch('chunks/manifest.json', { cache: 'no-store' });
+          if (!res.ok) return;
+          const m = await res.json();
+          if (m && Array.isArray(m.parts) && m.parts.length > 0) {
+            state.repoManifest = m;
+            addLog(`내장 청크 감지: ${m.fileName} (${m.parts.length}개 조각, ${fmtBytes(m.totalBytes)})`);
+            render();
+          }
+        } catch (e) {
+          // No embedded chunks yet (normal on fresh repo)
+        }
+      }
+
+      async function loadRepoChunksAndBoot() {
+        const m = state.repoManifest;
+        if (!m) return;
+        const btn = $('bootRepoChunksBtn');
+        const pWrap = $('chunkProgressWrap');
+        const pFill = $('chunkProgressFill');
+        btn.disabled = true;
+        pWrap.style.display = 'block';
+
+        try {
+          // Check IndexedDB cache first
+          const cached = await dbGet(STORE_CACHE, m.id || m.fileName);
+          if (cached && cached.buffer && cached.totalBytes === m.totalBytes) {
+            pFill.style.width = '100%';
+            addLog(`IndexedDB 캐시 히트: ${m.fileName}`);
+            toast('로컬 캐시에서 즉시 로드합니다.');
+            await bootFromAssembledBuffer(cached.buffer, m.fileName, m.kind);
+            return;
+          }
+
+          // Download and assemble chunks
+          const assembled = new Uint8Array(m.totalBytes);
+          let offset = 0;
+          for (let i = 0; i < m.parts.length; i++) {
+            const partName = m.parts[i];
+            btn.textContent = `다운로드 중 (${i + 1}/${m.parts.length})...`;
+            const res = await fetch(`chunks/${partName}`);
+            if (!res.ok) throw new Error(`청크 로드 실패: ${partName}`);
+            const chunkBuf = new Uint8Array(await res.arrayBuffer());
+            assembled.set(chunkBuf, offset);
+            offset += chunkBuf.length;
+            pFill.style.width = Math.round((offset / m.totalBytes) * 100) + '%';
+          }
+
+          await dbPut(STORE_CACHE, { id: m.id || m.fileName, buffer: assembled.buffer, totalBytes: m.totalBytes, savedAt: new Date().toISOString() });
+          addLog(`청크 조립 및 캐시 완료: ${m.fileName} (${fmtBytes(offset)})`);
+          await bootFromAssembledBuffer(assembled.buffer, m.fileName, m.kind);
+        } catch (err) {
+          addLog(`청크 로드 오류: ${err.message}`);
+          toast(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '내장 이미지로 바로 부팅';
+          pWrap.style.display = 'none';
+          pFill.style.width = '0%';
+        }
+      }
+
+      async function bootFromAssembledBuffer(buffer, fileName, kind) {
+        if (kind === 'state' || /\.(bin|zst)$/i.test(fileName)) {
+          await bootVm({ stateBuffer: buffer });
+        } else {
+          const isImg = kind === 'hda' || /\.img$/i.test(fileName);
+          await bootVm({ rawBuffer: buffer, rawName: fileName, forceHda: isImg });
+        }
       }
 
       // ---------- Web Worker APK Parser ----------
@@ -905,15 +971,15 @@ jobs:
               const ln=u16(b,me.lo+26),le=u16(b,me.lo+28),st=me.lo+30+ln+le,raw=b.subarray(st,st+me.cs);
               try{mf=axml(me.method===0?raw:await inf(raw));}catch(_){}
             }
-            const abiList=Array.from(abis);
-            self.postMessage({ok:true,data:{fileName,fileSize,entries,dexFiles,abis:abiList,soFiles,mf}});
+            self.postMessage({ok:true,data:{fileName,fileSize,entries,dexFiles,abis:Array.from(abis),soFiles,mf}});
           }catch(err){self.postMessage({ok:false,error:err.message});}
         };
       `;
 
-      function parseApk(file) {
+      function parseApkBuffer(arrayBuffer, fileName, fileSize) {
         return new Promise((resolve, reject) => {
           if (typeof Worker === 'undefined') return reject(new Error('Web Worker 미지원'));
+          const copy = arrayBuffer.slice(0);
           const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'application/javascript' }));
           const w = new Worker(url);
           w.onmessage = (e) => {
@@ -922,11 +988,11 @@ jobs:
             else reject(new Error(e.data.error));
           };
           w.onerror = () => { URL.revokeObjectURL(url); w.terminate(); reject(new Error('Worker 실행 실패')); };
-          file.arrayBuffer().then((buffer) => w.postMessage({ buffer, fileName: file.name, fileSize: file.size }, [buffer])).catch(reject);
+          w.postMessage({ buffer: copy, fileName, fileSize }, [copy]);
         });
       }
 
-      // ---------- Real v86 VM Boot & Snapshot Control ----------
+      // ---------- Real v86 VM + 9p APK Injection ----------
       function stopVm() {
         if (state.emulator) {
           try { state.emulator.destroy(); } catch (e) {}
@@ -938,9 +1004,25 @@ jobs:
         render();
       }
 
-      async function bootVm({ imageFile = null, stateBuffer = null } = {}) {
+      async function injectApkIntoVm() {
+        if (!state.emulator) return toast('실행 중인 VM이 없습니다.');
+        if (!state.apkBytes) {
+          $('apkInput').click();
+          return;
+        }
+        try {
+          await state.emulator.create_file('/app.apk', state.apkBytes);
+          addLog(`9p 가상 디스크에 /app.apk 주입 완료 (${fmtBytes(state.apkBytes.byteLength)})`);
+          toast('/app.apk 주입 완료 (게스트에서 9p 마운트 후 설치)');
+        } catch (err) {
+          addLog(`APK 주입 오류: ${err.message}`);
+          toast('APK 주입 실패: ' + err.message);
+        }
+      }
+
+      async function bootVm({ imageFile = null, rawBuffer = null, rawName = '', forceHda = false, stateBuffer = null } = {}) {
         if (typeof window.V86 !== 'function') {
-          toast('v86 엔진(libv86.js)을 불러오지 못했습니다. 네트워크를 확인하세요.');
+          toast('v86 엔진(libv86.js)이 로드되지 않았습니다.');
           addLog('오류: window.V86 미로드');
           return;
         }
@@ -948,7 +1030,7 @@ jobs:
         state.vmRunning = true;
         render();
         $('vmStatusText').textContent = stateBuffer ? 'RESTORING STATE...' : 'BOOTING v86...';
-        addLog(stateBuffer ? `스냅샷 복원 시작 (${fmtBytes(stateBuffer.byteLength)})` : `이미지 부팅 시작: ${imageFile?.name}`);
+        addLog(stateBuffer ? `스냅샷 복원 시작 (${fmtBytes(stateBuffer.byteLength)})` : `이미지 부팅 시작: ${imageFile?.name || rawName}`);
 
         try {
           const opts = {
@@ -958,6 +1040,7 @@ jobs:
             screen_container: $('screen_container'),
             bios: { url: state.cfg.biosUrl },
             vga_bios: { url: state.cfg.vgaBiosUrl },
+            filesystem: {},
             autostart: true,
           };
 
@@ -966,6 +1049,10 @@ jobs:
             const isImg = /\.img$/i.test(imageFile.name) || state.cfg.bootMode === 'hda';
             if (isImg) opts.hda = { buffer: buf };
             else opts.cdrom = { buffer: buf };
+          } else if (rawBuffer) {
+            const isImg = forceHda || state.cfg.bootMode === 'hda';
+            if (isImg) opts.hda = { buffer: rawBuffer };
+            else opts.cdrom = { buffer: rawBuffer };
           }
           if (stateBuffer) {
             opts.initial_state = { buffer: stateBuffer };
@@ -974,9 +1061,15 @@ jobs:
           const emu = new window.V86(opts);
           state.emulator = emu;
 
-          emu.add_listener('emulator-ready', () => {
+          emu.add_listener('emulator-ready', async () => {
             $('vmStatusText').textContent = 'RUNNING · v86';
-            addLog('v86 에뮬레이터 준비 완료');
+            addLog('v86 VM 준비 완료 (9p 활성화)');
+            if (state.apkBytes) {
+              try {
+                await emu.create_file('/app.apk', state.apkBytes);
+                addLog('대기 중인 APK를 9p /app.apk로 자동 주입함');
+              } catch (_) {}
+            }
             toast('VM이 시작되었습니다.');
           });
         } catch (err) {
@@ -992,9 +1085,9 @@ jobs:
         try {
           const buf = await state.emulator.save_state();
           const savedAt = new Date().toISOString();
-          const ok = await saveSnapshotToDB({ id: 'latest', buffer: buf, size: buf.byteLength, savedAt });
+          const ok = await dbPut(STORE_SNAP, { id: 'latest', buffer: buf, size: buf.byteLength, savedAt });
           state.localSnapMeta = { size: buf.byteLength, savedAt };
-          addLog(`VM 스냅샷 저장됨 (${fmtBytes(buf.byteLength)}, DB=${ok})`);
+          addLog(`VM 스냅샷 저장 (${fmtBytes(buf.byteLength)}, DB=${ok})`);
 
           if (downloadFile) {
             const blob = new Blob([buf], { type: 'application/octet-stream' });
@@ -1003,13 +1096,13 @@ jobs:
             a.href = url; a.download = 'droid32-v86state.bin';
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            toast('스냅샷 파일(.bin) 백업 완료');
+            toast('스냅샷(.bin) 백업 완료');
           } else {
             toast(`로컬 저장 완료 (${fmtBytes(buf.byteLength)})`);
           }
         } catch (err) {
           addLog(`스냅샷 저장 오류: ${err.message}`);
-          toast('스냅샷 저장에 실패했습니다.');
+          toast('스냅샷 저장 실패');
         } finally {
           $('vmStatusText').textContent = 'RUNNING · v86';
           render();
@@ -1022,12 +1115,10 @@ jobs:
         const el = document.documentElement;
         if (isNativeFs()) {
           (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
-          document.body.classList.remove('pseudo-fullscreen');
-          state.pseudoFs = false; return;
+          document.body.classList.remove('pseudo-fullscreen'); state.pseudoFs = false; return;
         }
         if (state.pseudoFs) {
-          document.body.classList.remove('pseudo-fullscreen');
-          state.pseudoFs = false; updateFsIcon(); return;
+          document.body.classList.remove('pseudo-fullscreen'); state.pseudoFs = false; updateFsIcon(); return;
         }
         const req = el.requestFullscreen || el.webkitRequestFullscreen;
         if (req) {
@@ -1062,14 +1153,23 @@ jobs:
 
         $('homeEnvChip').textContent = `${envInfo.deviceType} · ${envInfo.os} · v86 ${typeof window.V86 === 'function' ? 'READY' : 'OFFLINE'}`;
 
+        // Repo chunks card
+        if (state.repoManifest) {
+          $('repoChunkCard').style.display = 'flex';
+          $('repoChunkTitle').textContent = state.repoManifest.fileName;
+          $('repoChunkBadge').textContent = `${state.repoManifest.parts.length} CHUNKS`;
+          $('repoChunkMeta').textContent = `${fmtBytes(state.repoManifest.totalBytes)} · IndexedDB 자동 캐싱`;
+        } else {
+          $('repoChunkCard').style.display = 'none';
+        }
+
         const hasSnap = !!state.localSnapMeta;
         $('restoreLocalBtn').disabled = !hasSnap;
         $('exportStateBtn').disabled = !hasSnap;
         $('localSnapStatus').textContent = hasSnap
-          ? `저장됨 · ${fmtBytes(state.localSnapMeta.size)} (${new Date(state.localSnapMeta.savedAt).toLocaleString('ko-KR')})`
+          ? `스냅샷: ${fmtBytes(state.localSnapMeta.size)} (${new Date(state.localSnapMeta.savedAt).toLocaleString('ko-KR')})`
           : '저장된 스냅샷 없음';
 
-        // APK summary
         if (state.apkInfo) {
           const a = state.apkInfo;
           $('readySummary').style.display = 'flex';
@@ -1089,7 +1189,6 @@ jobs:
           $('soListBox').textContent = a.soFiles.length ? a.soFiles.join('\n') : '네이티브 .so 없음';
         }
 
-        // Settings fields
         $('ramSelect').value = String(state.cfg.ramMb);
         $('vgaSelect').value = String(state.cfg.vgaMb);
         $('bootModeSelect').value = state.cfg.bootMode;
@@ -1102,8 +1201,8 @@ jobs:
           ['브라우저', envInfo.browser],
           ['뷰포트', envInfo.viewport],
           ['v86 엔진', typeof window.V86 === 'function' ? '로드됨' : '미로드'],
+          ['내장 청크', state.repoManifest ? `${state.repoManifest.parts.length}개 감지` : '없음'],
           ['WebAssembly', envInfo.wasm ? '지원' : '미지원'],
-          ['Web Worker', envInfo.worker ? '지원' : '미지원'],
           ['IndexedDB', envInfo.indexedDB ? '지원' : '미지원'],
         ];
         $('detectedEnvBody').innerHTML = envRows.map(([k, v]) => `<tr><td style="color:var(--text-sec);">${k}</td><td class="mono" style="text-align:right;">${escapeHtml(v)}</td></tr>`).join('');
@@ -1122,8 +1221,7 @@ jobs:
       $('themeToggleBtn').addEventListener('click', () => {
         const cur = document.documentElement.getAttribute('data-theme') || 'light';
         state.cfg.theme = cur === 'dark' ? 'light' : 'dark';
-        saveCfg();
-        toast(state.cfg.theme === 'dark' ? '다크 모노톤' : '라이트 모노톤');
+        saveCfg(); toast(state.cfg.theme === 'dark' ? '다크 모노톤' : '라이트 모노톤');
       });
 
       if (window.matchMedia) {
@@ -1137,6 +1235,7 @@ jobs:
       $('openSettingsBtn').addEventListener('click', () => $('settingsBackdrop').classList.add('open'));
       $('closeSettingsBtn').addEventListener('click', () => $('settingsBackdrop').classList.remove('open'));
       $('settingsBackdrop').addEventListener('click', (e) => { if (e.target === $('settingsBackdrop')) $('settingsBackdrop').classList.remove('open'); });
+      $('bootRepoChunksBtn').addEventListener('click', loadRepoChunksAndBoot);
 
       $('openDiagQuickBtn').addEventListener('click', () => {
         $('settingsBackdrop').classList.add('open');
@@ -1152,25 +1251,17 @@ jobs:
         });
       });
 
-      // Image / Snapshot picker
       const imgInp = $('imageInput');
       $('pickImageBtn').addEventListener('click', (e) => { e.stopPropagation(); imgInp.click(); });
       $('dropzone').addEventListener('click', () => imgInp.click());
 
       async function handleBootFile(file) {
         if (!file) return;
-        if (/\.(bin|zst)$/i.test(file.name)) {
-          const buf = await file.arrayBuffer();
-          bootVm({ stateBuffer: buf });
-        } else {
-          bootVm({ imageFile: file });
-        }
+        if (/\.(bin|zst)$/i.test(file.name)) bootVm({ stateBuffer: await file.arrayBuffer() });
+        else bootVm({ imageFile: file });
       }
 
-      imgInp.addEventListener('change', (e) => {
-        const f = e.target.files[0]; if (f) handleBootFile(f);
-        imgInp.value = '';
-      });
+      imgInp.addEventListener('change', (e) => { const f = e.target.files[0]; if (f) handleBootFile(f); imgInp.value = ''; });
       $('dropzone').addEventListener('dragover', (e) => { e.preventDefault(); $('dropzone').classList.add('dragover'); });
       $('dropzone').addEventListener('dragleave', () => $('dropzone').classList.remove('dragover'));
       $('dropzone').addEventListener('drop', (e) => {
@@ -1181,33 +1272,26 @@ jobs:
         else handleBootFile(f);
       });
 
-      // APK analysis
       const apkInp = $('apkInput');
       $('pickApkBtn').addEventListener('click', () => apkInp.click());
       async function handleApkSelect(file) {
         try {
-          const info = await parseApk(file);
+          const buf = await file.arrayBuffer();
+          state.apkBytes = new Uint8Array(buf);
+          const info = await parseApkBuffer(buf, file.name, file.size);
           state.apkInfo = info;
-          addLog(`APK 분석 완료: ${info.mf.packageName || info.fileName} (${info.abis.join(', ') || 'DEX'})`);
-          if (info.abis.includes('armeabi-v7a') && !info.abis.includes('x86')) {
-            toast('armeabi-v7a 감지: Android-x86의 Native Bridge(libhoudini)가 필요합니다.');
-          } else {
-            toast('APK 진단 완료');
-          }
+          addLog(`APK 준비됨: ${info.mf.packageName || info.fileName} (${info.abis.join(', ') || 'DEX'})`);
+          if (state.emulator) await injectApkIntoVm();
+          else toast('APK 준비 완료 (VM 부팅 시 9p /app.apk로 자동 주입)');
           render();
         } catch (err) {
-          toast(err.message);
-          addLog(`APK 오류: ${err.message}`);
+          toast(err.message); addLog(`APK 오류: ${err.message}`);
         }
       }
-      apkInp.addEventListener('change', (e) => {
-        const f = e.target.files[0]; if (f) handleApkSelect(f);
-        apkInp.value = '';
-      });
+      apkInp.addEventListener('change', (e) => { const f = e.target.files[0]; if (f) handleApkSelect(f); apkInp.value = ''; });
 
-      // Snapshot restore / import / export
       $('restoreLocalBtn').addEventListener('click', async () => {
-        const snap = await loadSnapshotFromDB();
+        const snap = await dbGet(STORE_SNAP, 'latest');
         if (!snap?.buffer) return toast('저장된 스냅샷이 없습니다.');
         bootVm({ stateBuffer: snap.buffer });
       });
@@ -1218,25 +1302,22 @@ jobs:
         const f = e.target.files[0]; if (!f) return;
         const buf = await f.arrayBuffer();
         const savedAt = new Date().toISOString();
-        await saveSnapshotToDB({ id: 'latest', buffer: buf, size: buf.byteLength, savedAt });
+        await dbPut(STORE_SNAP, { id: 'latest', buffer: buf, size: buf.byteLength, savedAt });
         state.localSnapMeta = { size: buf.byteLength, savedAt };
-        toast('스냅샷을 가져왔습니다. 이어하기로 부팅할 수 있습니다.');
-        render();
-        stateInp.value = '';
+        toast('스냅샷 가져오기 완료'); render(); stateInp.value = '';
       });
 
       $('exportStateBtn').addEventListener('click', async () => {
-        const snap = await loadSnapshotFromDB();
+        const snap = await dbGet(STORE_SNAP, 'latest');
         if (!snap?.buffer) return toast('내보낼 스냅샷이 없습니다.');
         const blob = new Blob([snap.buffer], { type: 'application/octet-stream' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = 'droid32-v86state.bin';
+        const a = document.createElement('a'); a.href = url; a.download = 'droid32-v86state.bin';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
-      // VM controls
+      $('vmInjectApkBtn').addEventListener('click', injectApkIntoVm);
       $('vmSaveLocalBtn').addEventListener('click', () => saveVmState(false));
       $('vmExportBtn').addEventListener('click', () => saveVmState(true));
       $('vmStopBtn').addEventListener('click', stopVm);
@@ -1251,7 +1332,6 @@ jobs:
       $('vmKeyEnter').addEventListener('click', () => state.emulator?.keyboard_send_scancodes([0x1c, 0x9c]));
       $('vmKeyCad').addEventListener('click', () => state.emulator?.keyboard_send_scancodes([0x1d, 0x38, 0x53, 0xd3, 0xb8, 0x9d]));
 
-      // Settings listeners
       $('ramSelect').addEventListener('change', (e) => { state.cfg.ramMb = Number(e.target.value); saveCfg(); });
       $('vgaSelect').addEventListener('change', (e) => { state.cfg.vgaMb = Number(e.target.value); saveCfg(); });
       $('bootModeSelect').addEventListener('change', (e) => { state.cfg.bootMode = e.target.value; saveCfg(); });
@@ -1262,36 +1342,26 @@ jobs:
         state.cfg.wasmUrl = DEFAULTS.wasmUrl;
         state.cfg.biosUrl = DEFAULTS.biosUrl;
         state.cfg.vgaBiosUrl = DEFAULTS.vgaBiosUrl;
-        saveCfg();
-        toast('기본 CDN 경로로 복원했습니다.');
+        saveCfg(); toast('기본 CDN 경로로 복원했습니다.');
       });
 
       $('clearSnapBtn').addEventListener('click', async () => {
-        await clearSnapshotFromDB();
-        state.localSnapMeta = null;
-        toast('로컬 스냅샷을 삭제했습니다.');
-        render();
+        await dbClear(STORE_SNAP); state.localSnapMeta = null;
+        toast('로컬 스냅샷을 삭제했습니다.'); render();
       });
-
+      $('clearChunkCacheBtn').addEventListener('click', async () => {
+        await dbClear(STORE_CACHE);
+        toast('내장 청크 캐시를 비웠습니다.');
+      });
       $('clearLogBtn').addEventListener('click', () => { state.logs = []; $('logBox').textContent = ''; });
-      $('copyWorkflowBtn').addEventListener('click', async () => {
-        const text = $('workflowCode').textContent;
-        try { await navigator.clipboard.writeText(text); toast('복사했습니다.'); }
-        catch (e) {
-          const ta = document.createElement('textarea'); ta.value = text;
-          document.body.appendChild(ta); ta.select();
-          try { document.execCommand('copy'); toast('복사했습니다.'); } catch (_) {}
-          ta.remove();
-        }
-      });
 
-      // Init
       async function init() {
         db = await openDB();
-        const snap = await loadSnapshotFromDB();
+        const snap = await dbGet(STORE_SNAP, 'latest');
         if (snap) state.localSnapMeta = { size: snap.size, savedAt: snap.savedAt };
-        addLog(`초기화 완료 · ${envInfo.deviceType}/${envInfo.os} · v86=${typeof window.V86 === 'function'}`);
+        addLog(`초기화 완료 · ${envInfo.deviceType}/${envInfo.os}`);
         render();
+        probeRepoChunks();
       }
       init();
     })();

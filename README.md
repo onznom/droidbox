@@ -1,19 +1,15 @@
-# DROID32 — 레거시 안드로이드 32-bit 웹 가상환경 워크벤치
+# DROID32 — 순수 GitHub Pages v86 웹 에뮬레이터
 
-구버전 안드로이드 SDK 및 32-bit(`armeabi-v7a`, `armeabi`, `x86`) APK 호환성 진단과 로컬 진행 데이터 저장을 위한 정적 웹앱(GitHub Pages 대응)입니다.
+모바일 우선 모노톤 UI + `copy/v86` WebAssembly 가상머신 + 50MB 청크 로더 + 9p APK 주입 + IndexedDB 스냅샷 저장을 지원하는 순수 정적 웹앱입니다.
 
 ## 포함된 파일
-- `index.html`: 단일 파일 웹 워크벤치 (외부 CDN 의존성 없음, 모노톤 UI)
-- `.github/workflows/deploy.yml`: GitHub Actions 자동 배포 워크플로우
-- `coi-serviceworker.js`: 향후 멀티스레드 WASM 엔진 연동 시 `SharedArrayBuffer`를 켜기 위한 선택형 서비스워커
-- `.nojekyll`: GitHub Pages에서 Jekyll 빌드를 건너뛰는 설정 파일
+- `index.html`: 메인 웹앱 (시스템 테마 자동 인식, 상단 테마/전체화면/설정 버튼, v86 WASM, 9p APK 주입, IndexedDB 캐싱)
+- `split_for_gh_pages.py` / `split_for_gh_pages.bat`: 100MB가 넘는 `.iso` / `.img` / `.bin` 파일을 45MB 조각(`chunks/part_*` + `chunks/manifest.json`)으로 자동 분할
+- `.github/workflows/deploy.yml`: `main` 브랜치 푸시 시 GitHub Pages 자동 배포
+- `coi-serviceworker.js` / `.nojekyll`
 
-## GitHub 업로드 및 자동 배포 방법
-1. GitHub에서 새 저장소를 만듭니다 (무료 GitHub Pages 사용 시 **Public** 권장).
-2. ZIP 압축을 푼 모든 파일(`index.html`, `.nojekyll`, `coi-serviceworker.js`, `README.md`, `.github/workflows/deploy.yml`)을 저장소에 업로드(또는 `git push`)합니다.
-3. 저장소의 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 변경합니다.
-4. `main` 브랜치에 push되면 자동으로 배포가 실행되고, 완료 후 `https://<아이디>.github.io/<저장소명>/`에서 접속할 수 있습니다.
-
-## 참고 (GitHub Pages 환경 한계와 대응)
-- **업로드/진행 데이터**: GitHub Pages는 정적 호스팅이므로 업로드한 APK와 진행 데이터는 서버가 아닌 **사용자 브라우저의 IndexedDB**에만 저장됩니다. 기기/브라우저 이동 시 앱 내 **JSON 백업/복원** 기능을 사용하세요.
-- **실제 32-bit APK 바이너리 구동**: 브라우저 단독으로 완전한 ARMv7/Dalvik OS를 실행하는 데에는 성능·메모리 한계가 있습니다. 추후 `v86`(Android-x86)이나 `QEMU-wasm` 엔진을 연결하려면 `index.html` `<head>`에 `<script src="coi-serviceworker.js"></script>`를 추가해 `crossOriginIsolated`를 활성화하거나, 로컬/원격 `Waydroid`/`Redroid` 브릿지 서버를 연결하는 구조를 권장합니다.
+## 사용 방법
+1. 이 폴더 전체를 GitHub 저장소에 push하고 **Settings → Pages → Source: GitHub Actions**로 설정합니다.
+2. **OS 이미지를 GitHub Pages에 내장하고 싶을 때**: 준비한 `android-x86-4.4-r2.iso`(또는 `.img` / `.bin`) 파일을 `split_for_gh_pages.bat` 위에 끌어다 놓은 뒤 `git add -A && git commit -m "Add chunks" && git push` 하면 홈 화면에 **내장 이미지로 바로 부팅** 버튼이 나타납니다.
+3. **로컬 파일로 바로 부팅하고 싶을 때**: 청크 없이도 웹앱에서 `.iso` / `.img` / `.bin` 파일을 직접 선택해 부팅할 수 있습니다.
+4. **APK 전달**: 웹앱에서 APK를 선택하고 VM 상단 **APK 주입**을 누르면 v86 9p 가상 디스크(`/app.apk`)에 기록됩니다.

@@ -1,0 +1,18 @@
+{
+  "id": "7c90ffac81bec1c7",
+  "fileName": "android-x86-4.4-r2.iso",
+  "kind": "cdrom",
+  "totalBytes": 406847488,
+  "chunkSize": 47185920,
+  "parts": [
+    "part_000",
+    "part_001",
+    "part_002",
+    "part_003",
+    "part_004",
+    "part_005",
+    "part_006",
+    "part_007",
+    "part_008"
+  ]
+}
