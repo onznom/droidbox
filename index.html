@@ -6,7 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#f5f5f4" id="metaThemeColor" />
-  <title>DROID32</title>
+  <title>DROID32 — Web v86 Android Runner</title>
+  <script src="https://cdn.jsdelivr.net/npm/v86@0.5.472/build/libv86.js"></script>
   <style>
     :root {
       --bg: #f5f5f4;
@@ -79,6 +80,7 @@
       padding-bottom: var(--safe-b);
     }
 
+    /* Topbar */
     .topbar {
       height: 54px;
       padding: 0 14px;
@@ -128,6 +130,7 @@
     }
     .icon-btn:hover, .icon-btn:active { background: var(--hover); }
 
+    /* Home View */
     .home-wrap {
       flex: 1;
       width: 100%;
@@ -137,19 +140,19 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .upload-card {
       background: var(--surface);
       border: 1.5px dashed var(--text-muted);
       border-radius: 16px;
-      padding: 36px 20px;
+      padding: 30px 18px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       cursor: pointer;
     }
     .upload-card.dragover, .upload-card:active {
@@ -158,17 +161,17 @@
     }
 
     .upload-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       display: grid;
       place-items: center;
     }
 
-    .upload-title { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
-    .upload-sub { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+    .upload-title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .upload-sub { margin: 0; font-size: 12px; color: var(--text-muted); }
 
     .btn {
       display: inline-flex;
@@ -176,8 +179,8 @@
       justify-content: center;
       gap: 6px;
       min-height: 42px;
-      padding: 0 16px;
-      font-size: 13.5px;
+      padding: 0 14px;
+      font-size: 13px;
       font-weight: 600;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -187,104 +190,133 @@
       white-space: nowrap;
     }
     .btn:active { opacity: 0.8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary {
       background: var(--surface-inv);
       color: var(--text-inv);
       border-color: var(--surface-inv);
     }
-    .btn-sm { min-height: 34px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { min-height: 34px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
 
-    .data-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .saved-section { display: none; flex-direction: column; gap: 8px; margin-top: 4px; }
-    .saved-section.has-items { display: flex; }
-
-    .saved-label {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text-muted);
-      padding: 0 2px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .app-row {
+    .status-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .app-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .app-avatar {
-      width: 38px; height: 38px; border-radius: 9px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-alt);
-      display: grid; place-items: center;
-      font-family: var(--mono); font-weight: 700; font-size: 14px; flex-shrink: 0;
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
     }
-    .app-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .app-meta { font-family: var(--mono); font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .env-chip {
       align-self: center;
       font-family: var(--mono);
       font-size: 11px;
       color: var(--text-muted);
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
-    .runner-wrap { display: none; flex: 1; flex-direction: column; background: var(--surface-alt); }
+    /* Real v86 VM Runner View */
+    .runner-wrap {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      background: #000000;
+      color: #f5f5f5;
+    }
     .runner-wrap.active { display: flex; }
 
-    .runner-screen {
+    .vm-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #111111;
+      border-bottom: 1px solid #262626;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .vm-toolbar .btn-sm {
+      background: #1f1f1f;
+      color: #f5f5f5;
+      border-color: #333333;
+      min-height: 30px;
+      font-size: 11.5px;
+    }
+
+    .vm-stage {
       flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 6px;
+      background: #000000;
+    }
+
+    #screen_container {
+      max-width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px 16px;
-      gap: 16px;
-      max-width: 520px;
-      width: 100%;
-      margin: 0 auto;
     }
 
-    .runner-status {
-      width: 100%;
+    #screen_container > div {
+      white-space: pre;
+      font: 12px/13px var(--mono);
+      color: #e5e5e5;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    #screen_container canvas {
+      max-width: 100%;
+      height: auto !important;
+      image-rendering: pixelated;
+      border: 1px solid #262626;
+      background: #000;
+      touch-action: none;
+    }
+
+    .vm-keybar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #111111;
+      border-top: 1px solid #262626;
+      flex-shrink: 0;
+    }
+
+    .vm-keybar input {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid #333;
+      background: #1c1c1c;
+      color: #f5f5f5;
+      padding: 0 10px;
       font-family: var(--mono);
-      font-size: 11px;
-      color: var(--text-sec);
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      font-size: 12px;
     }
-
-    .runner-box {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px 18px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .runner-stage { font-family: var(--mono); font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
-    .runner-sub { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); }
-    .runner-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .softkey-bar {
-      height: 50px;
-      background: #111111;
+      height: 46px;
+      background: #0a0a0a;
       color: #e5e5e5;
       display: flex;
       align-items: center;
@@ -294,11 +326,18 @@
     }
 
     .softkey {
-      flex: 1; height: 100%; border: none; background: transparent;
-      color: #d4d4d4; font-size: 16px; cursor: pointer;
+      flex: 1;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: #d4d4d4;
+      font-family: var(--mono);
+      font-size: 12px;
+      cursor: pointer;
     }
     .softkey:active { background: #262626; color: #ffffff; }
 
+    /* Settings Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -352,16 +391,10 @@
     .field label { font-size: 12px; color: var(--text-sec); font-weight: 500; }
 
     .input, .select {
-      width: 100%; min-height: 38px; padding: 0 10px; font-size: 13px;
+      width: 100%; min-height: 38px; padding: 0 10px; font-size: 12.5px;
       border: 1px solid var(--border); border-radius: 8px;
       background: var(--surface-alt); color: var(--text);
     }
-
-    .toggle-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
-    }
-    .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
 
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -376,7 +409,7 @@
 
     .log-box {
       background: var(--code-bg); color: var(--code-fg); font-family: var(--mono);
-      font-size: 11px; border-radius: 8px; padding: 10px; height: 150px;
+      font-size: 11px; border-radius: 8px; padding: 10px; height: 140px;
       overflow-y: auto; line-height: 1.5;
     }
 
@@ -386,8 +419,6 @@
       border-radius: 8px; overflow-x: auto; line-height: 1.45;
     }
 
-    .kv-row { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 6px; margin-bottom: 6px; }
-
     .toast-wrap {
       position: fixed; bottom: calc(18px + var(--safe-b)); left: 50%;
       transform: translateX(-50%); display: flex; flex-direction: column;
@@ -396,12 +427,13 @@
     .toast {
       background: var(--surface-inv); color: var(--text-inv);
       padding: 9px 14px; border-radius: 8px; font-size: 12.5px;
-      white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     }
   </style>
 </head>
 <body>
   <div class="app">
+    <!-- Minimal Header -->
     <header class="topbar">
       <div class="brand" id="brandHomeBtn" title="홈으로">
         <div class="brand-mark" aria-hidden="true">
@@ -434,72 +466,86 @@
       </div>
     </header>
 
+    <!-- Hidden File Inputs -->
+    <input type="file" id="imageInput" accept=".iso,.img,.bin,.zst" hidden />
     <input type="file" id="apkInput" accept=".apk,.zip" hidden />
-    <input type="file" id="importInput" accept=".json" hidden />
+    <input type="file" id="stateInput" accept=".bin,.zst" hidden />
 
+    <!-- HOME VIEW: Minimal Upload / Boot / Import-Backup -->
     <main class="home-wrap" id="homeView">
       <div class="upload-card" id="dropzone">
         <div class="upload-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="17 8 12 3 7 8"></polyline>
-            <line x1="12" y1="3" x2="12" y2="15"></line>
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
           </svg>
         </div>
         <div>
-          <p class="upload-title">APK 업로드</p>
-          <p class="upload-sub">파일을 선택하거나 여기에 드롭하세요</p>
+          <p class="upload-title">Android-x86 이미지 / 스냅샷 부팅</p>
+          <p class="upload-sub">.iso · .img · .bin/.zst 선택 또는 드롭 (v86 WASM)</p>
         </div>
-        <button class="btn btn-primary" id="pickApkBtn" type="button">파일 선택</button>
+        <button class="btn btn-primary" id="pickImageBtn" type="button">이미지 선택 후 부팅</button>
       </div>
 
-      <div class="data-actions">
-        <button class="btn" id="importBtn" type="button">데이터 가져오기</button>
-        <button class="btn" id="backupBtn" type="button">전체 백업</button>
+      <div class="grid-2">
+        <button class="btn" id="pickApkBtn" type="button">APK 선택 / 진단</button>
+        <button class="btn" id="restoreLocalBtn" type="button" disabled>로컬 스냅샷 이어하기</button>
       </div>
 
-      <div class="saved-section" id="savedSection">
-        <div class="saved-label">
-          <span>저장된 앱</span>
-          <span class="mono" id="savedCountText">0</span>
+      <div class="grid-2">
+        <button class="btn" id="importStateBtn" type="button">스냅샷 가져오기</button>
+        <button class="btn" id="exportStateBtn" type="button" disabled>스냅샷 백업</button>
+      </div>
+
+      <div class="status-card" id="readySummary" style="display:none;">
+        <div class="status-row">
+          <span style="font-weight:600;" id="apkSummaryName">APK 미선택</span>
+          <span class="badge" id="apkSummaryBadge">-</span>
         </div>
-        <div id="savedList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div class="status-row" style="color:var(--text-muted); font-size:11.5px;">
+          <span class="mono" id="apkSummaryMeta">-</span>
+          <button class="btn btn-sm" id="openDiagQuickBtn" type="button">진단</button>
+        </div>
       </div>
 
-      <div class="env-chip" id="homeEnvChip">ENV · 자동 감지 중...</div>
+      <div class="env-chip" id="homeEnvChip">v86 WASM · 자동 감지 중...</div>
     </main>
 
+    <!-- REAL v86 VM VIEWPORT -->
     <section class="runner-wrap" id="runnerView">
-      <div class="runner-screen">
-        <div class="runner-status">
-          <span id="runPkgLabel">com.example</span>
-          <span id="runEnvBadge">API 19 · armeabi-v7a</span>
-        </div>
-
-        <div class="runner-box">
-          <div style="font-size:15px; font-weight:700;" id="runTitle">App</div>
-          <div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap;" id="runBadges"></div>
-          <div class="runner-stage" id="runStageVal">STAGE 1</div>
-          <div class="runner-sub" id="runMetaVal">SCORE 0 · SNAPSHOT 0</div>
-          <button class="btn btn-primary" id="stepBtn" type="button">진행 +1 (로컬 자동저장)</button>
-          <div class="runner-controls">
-            <button class="btn btn-sm" id="snapBtn" type="button">스냅샷 저장</button>
-            <button class="btn btn-sm" id="exportOneBtn" type="button">데이터 백업</button>
-          </div>
-          <div class="runner-sub" id="lastSavedLabel">마지막 저장: -</div>
+      <div class="vm-toolbar">
+        <span class="mono" style="font-size:11px; color:#a3a3a3;" id="vmStatusText">BOOTING</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" id="vmSaveLocalBtn" type="button">로컬 저장</button>
+          <button class="btn btn-sm" id="vmExportBtn" type="button">백업(.bin)</button>
+          <button class="btn btn-sm" id="vmStopBtn" type="button">종료</button>
         </div>
       </div>
 
-      <nav class="softkey-bar" aria-label="안드로이드 하단 버튼">
-        <button class="softkey" id="keyBack" aria-label="뒤로">◁</button>
-        <button class="softkey" id="keyHome" aria-label="홈">○</button>
-        <button class="softkey" id="keyMenu" aria-label="설정">□</button>
+      <div class="vm-stage">
+        <div id="screen_container">
+          <div></div>
+          <canvas style="display:none;"></canvas>
+        </div>
+      </div>
+
+      <div class="vm-keybar">
+        <input type="text" id="vmCmdInput" placeholder="명령 입력 (예: pm install /mnt/app.apk)" />
+        <button class="btn btn-sm" id="vmSendCmdBtn" type="button" style="background:#f5f5f5; color:#111;">전송</button>
+      </div>
+
+      <nav class="softkey-bar" aria-label="VM 조작 키">
+        <button class="softkey" id="vmKeyEsc">ESC / 뒤로</button>
+        <button class="softkey" id="vmKeyEnter">ENTER</button>
+        <button class="softkey" id="vmKeyCad">CTRL+ALT+DEL</button>
       </nav>
     </section>
   </div>
 
+  <!-- SETTINGS DRAWER -->
   <div class="drawer-backdrop" id="settingsBackdrop">
-    <aside class="drawer" role="dialog" aria-modal="true" aria-label="설정 및 환경">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="설정 및 진단">
       <div class="drawer-head">
         <h2 class="drawer-title">설정</h2>
         <button class="icon-btn" id="closeSettingsBtn" aria-label="닫기">
@@ -511,13 +557,14 @@
       </div>
 
       <div class="drawer-tabs">
-        <button class="d-tab active" data-dtab="env">환경·설정</button>
-        <button class="d-tab" data-dtab="diag">진단·데이터</button>
-        <button class="d-tab" data-dtab="deploy">배포 정보</button>
+        <button class="d-tab active" data-dtab="vm">VM·환경</button>
+        <button class="d-tab" data-dtab="diag">APK 진단</button>
+        <button class="d-tab" data-dtab="guide">ARMv7·배포</button>
       </div>
 
       <div class="drawer-body">
-        <div class="d-panel active" id="dpanel-env">
+        <!-- TAB 1: VM & ENV -->
+        <div class="d-panel active" id="dpanel-vm">
           <div class="card">
             <h3 class="card-title">자동 인식된 구동 환경</h3>
             <table>
@@ -526,84 +573,95 @@
           </div>
 
           <div class="card">
-            <h3 class="card-title">커스텀 실행 설정</h3>
+            <h3 class="card-title">v86 가상머신 설정</h3>
             <div class="field">
-              <label for="sdkSelect">Android SDK 타겟</label>
-              <select class="select" id="sdkSelect">
-                <option value="14">API 14 (4.0 ICS)</option>
-                <option value="16">API 16 (4.1 Jelly Bean)</option>
-                <option value="19">API 19 (4.4 KitKat)</option>
-                <option value="21">API 21 (5.0 Lollipop)</option>
-                <option value="23">API 23 (6.0 Marshmallow)</option>
+              <label for="ramSelect">VM 메모리 (RAM)</label>
+              <select class="select" id="ramSelect">
+                <option value="256">256 MB (저사양 모바일)</option>
+                <option value="512">512 MB (Android-x86 4.4 권장)</option>
+                <option value="768">768 MB</option>
+                <option value="1024">1024 MB (데스크톱 권장)</option>
               </select>
             </div>
             <div class="field">
-              <label for="abiSelect">32-bit ABI 모드</label>
-              <select class="select" id="abiSelect">
-                <option value="armeabi-v7a">armeabi-v7a (32-bit ARM)</option>
-                <option value="armeabi">armeabi (ARMv5/v6)</option>
-                <option value="x86">x86 (32-bit Intel)</option>
+              <label for="vgaSelect">VGA 비디오 메모리</label>
+              <select class="select" id="vgaSelect">
+                <option value="8">8 MB</option>
+                <option value="16">16 MB (권장)</option>
               </select>
             </div>
-            <div class="toggle-row">
-              <span>진행 데이터 자동 저장</span>
-              <input type="checkbox" id="autoSaveToggle" style="accent-color:var(--text);" />
+            <div class="field">
+              <label for="bootModeSelect">이미지 마운트 방식</label>
+              <select class="select" id="bootModeSelect">
+                <option value="cdrom">CD-ROM (.iso 부팅)</option>
+                <option value="hda">HDD (.img 디스크 부팅)</option>
+              </select>
             </div>
-            <div class="toggle-row">
-              <span>Web Worker APK 파싱</span>
-              <input type="checkbox" id="workerToggle" style="accent-color:var(--text);" />
+            <div class="field">
+              <label for="wasmUrlInput">v86.wasm 경로</label>
+              <input class="input mono" id="wasmUrlInput" />
             </div>
+            <div class="field">
+              <label for="biosUrlInput">seabios.bin 경로</label>
+              <input class="input mono" id="biosUrlInput" />
+            </div>
+            <div class="field">
+              <label for="vgaBiosUrlInput">vgabios.bin 경로</label>
+              <input class="input mono" id="vgaBiosUrlInput" />
+            </div>
+            <button class="btn btn-sm" id="resetUrlsBtn" type="button" style="margin-top:8px;">기본 CDN 경로 복원</button>
           </div>
 
           <div class="card">
-            <h3 class="card-title">테스트 / 저장소 관리</h3>
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <button class="btn btn-sm" id="addDemoBtn" type="button">데모 APK 샘플 추가</button>
-              <button class="btn btn-sm" id="clearAllBtn" type="button">로컬 저장소 전체 비우기</button>
-            </div>
+            <h3 class="card-title">로컬 스냅샷 저장소</h3>
+            <div style="font-size:12px; color:var(--text-sec); margin-bottom:8px;" id="localSnapStatus">저장된 스냅샷 없음</div>
+            <button class="btn btn-sm" id="clearSnapBtn" type="button">로컬 스냅샷 삭제</button>
           </div>
         </div>
 
+        <!-- TAB 2: APK DIAGNOSTICS -->
         <div class="d-panel" id="dpanel-diag">
           <div class="card">
-            <h3 class="card-title">선택된 APK 호환성 진단</h3>
+            <h3 class="card-title">APK 아키텍처 진단 (Web Worker)</h3>
             <table>
               <tbody id="apkDiagBody">
-                <tr><td style="color:var(--text-muted);">선택된 APK가 없습니다.</td></tr>
+                <tr><td style="color:var(--text-muted);">APK를 선택하면 상세 진단이 표시됩니다.</td></tr>
               </tbody>
             </table>
           </div>
 
           <div class="card">
-            <h3 class="card-title">앱 데이터 (/data/data)</h3>
-            <div id="kvList"></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px; margin-top:8px;">
-              <input class="input mono" id="kvKeyInput" placeholder="key" />
-              <input class="input mono" id="kvValInput" placeholder="value" />
-              <button class="btn btn-sm" id="addKvBtn" type="button">저장</button>
-            </div>
+            <h3 class="card-title">감지된 네이티브 라이브러리 (.so)</h3>
+            <div class="log-box" id="soListBox">감지된 항목 없음</div>
           </div>
 
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <h3 class="card-title" style="margin:0;">Logcat</h3>
+              <h3 class="card-title" style="margin:0;">로그</h3>
               <button class="btn btn-sm" id="clearLogBtn" type="button">지우기</button>
             </div>
             <div class="log-box" id="logBox"></div>
           </div>
         </div>
 
-        <div class="d-panel" id="dpanel-deploy">
+        <!-- TAB 3: ARMV7 & DEPLOY -->
+        <div class="d-panel" id="dpanel-guide">
           <div class="card">
-            <h3 class="card-title">GitHub Pages 허용량 및 구조</h3>
+            <h3 class="card-title">armeabi-v7a 앱 구동 절차 (Android-x86 4.4)</h3>
+            <div style="font-size:12px; color:var(--text-sec); line-height:1.6;">
+              1. <strong>Android-x86 4.4-r2 (.iso 또는 .img)</strong> 이미지를 선택해 부팅합니다 (부팅 메뉴에서 <code>VESA</code> 모드 권장).<br />
+              2. <code>armeabi-v7a</code> 전용 앱 실행을 위해 Android-x86 설정 → <strong>Apps compatibility → Enable native bridge (libhoudini)</strong>를 활성화해야 합니다.<br />
+              3. 부팅·설치가 끝난 뒤 상단 <strong>로컬 저장</strong> 또는 <strong>백업(.bin)</strong>을 누르면, 다음부터는 부팅을 기다리지 않고 <strong>스냅샷 이어하기</strong>로 바로 재개됩니다.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">GitHub Pages 한도</h3>
             <table>
               <tbody>
                 <tr><td>게시 사이트 용량</td><td class="mono" style="text-align:right;">최대 1 GB</td></tr>
-                <tr><td>원본 저장소 권장</td><td class="mono" style="text-align:right;">1 GB 이하</td></tr>
                 <tr><td>월 대역폭 (소프트)</td><td class="mono" style="text-align:right;">100 GB / 월</td></tr>
-                <tr><td>빌드 제한 (소프트)</td><td class="mono" style="text-align:right;">시간당 10회</td></tr>
-                <tr><td>배포 타임아웃</td><td class="mono" style="text-align:right;">10분</td></tr>
-                <tr><td>백엔드/DB</td><td class="mono" style="text-align:right;">미지원 (로컬 DB)</td></tr>
+                <tr><td>로컬 업로드/스냅샷</td><td class="mono" style="text-align:right;">브라우저 IndexedDB</td></tr>
               </tbody>
             </table>
           </div>
@@ -650,6 +708,12 @@ jobs:
 
       const $ = (id) => document.getElementById(id);
 
+      const DEFAULTS = {
+        wasmUrl: 'https://cdn.jsdelivr.net/npm/v86@0.5.472/build/v86.wasm',
+        biosUrl: 'https://cdn.jsdelivr.net/gh/copy/v86@master/bios/seabios.bin',
+        vgaBiosUrl: 'https://cdn.jsdelivr.net/gh/copy/v86@master/bios/vgabios.bin',
+      };
+
       function lsGet(k, fb) {
         try { const v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : fb; }
         catch (e) { return fb; }
@@ -658,10 +722,10 @@ jobs:
         try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
       }
 
-      const DB_NAME = 'droid32_mobile_db';
-      const STORE = 'apps';
+      // ---------- IndexedDB for Real VM State Snapshots ----------
+      const DB_NAME = 'droid32_v86_db';
+      const STORE = 'snapshots';
       let db = null;
-      const memApps = new Map();
 
       function openDB() {
         return new Promise((resolve) => {
@@ -678,35 +742,32 @@ jobs:
         });
       }
 
-      async function dbPut(app) {
-        memApps.set(app.id, app);
-        if (!db) return;
+      function saveSnapshotToDB(record) {
+        if (!db) return Promise.resolve(false);
         return new Promise((res) => {
           try {
             const tx = db.transaction(STORE, 'readwrite');
-            tx.objectStore(STORE).put(app);
+            tx.objectStore(STORE).put(record);
             tx.oncomplete = () => res(true);
             tx.onerror = () => res(false);
           } catch (e) { res(false); }
         });
       }
 
-      async function dbDel(id) {
-        memApps.delete(id);
-        if (!db) return;
+      function loadSnapshotFromDB() {
+        if (!db) return Promise.resolve(null);
         return new Promise((res) => {
           try {
-            const tx = db.transaction(STORE, 'readwrite');
-            tx.objectStore(STORE).delete(id);
-            tx.oncomplete = () => res(true);
-            tx.onerror = () => res(false);
-          } catch (e) { res(false); }
+            const tx = db.transaction(STORE, 'readonly');
+            const req = tx.objectStore(STORE).get('latest');
+            req.onsuccess = () => res(req.result || null);
+            req.onerror = () => res(null);
+          } catch (e) { res(null); }
         });
       }
 
-      async function dbClear() {
-        memApps.clear();
-        if (!db) return;
+      function clearSnapshotFromDB() {
+        if (!db) return Promise.resolve(false);
         return new Promise((res) => {
           try {
             const tx = db.transaction(STORE, 'readwrite');
@@ -717,24 +778,8 @@ jobs:
         });
       }
 
-      async function dbGetAll() {
-        if (!db) return Array.from(memApps.values());
-        return new Promise((res) => {
-          try {
-            const tx = db.transaction(STORE, 'readonly');
-            const req = tx.objectStore(STORE).getAll();
-            req.onsuccess = () => {
-              const list = req.result || [];
-              memApps.clear();
-              list.forEach((a) => memApps.set(a.id, a));
-              res(list);
-            };
-            req.onerror = () => res(Array.from(memApps.values()));
-          } catch (e) { res(Array.from(memApps.values())); }
-        });
-      }
-
-      function detectEnvironment() {
+      // ---------- Auto-Detect Environment ----------
+      function detectEnv() {
         const ua = navigator.userAgent || '';
         const isAndroid = /Android/i.test(ua);
         const isIOS = /iPhone|iPad|iPod/i.test(ua);
@@ -746,313 +791,232 @@ jobs:
           os,
           browser,
           viewport: `${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio || 1}x`,
-          touch: ('ontouchstart' in window || navigator.maxTouchPoints > 0),
-          workerSupport: typeof Worker !== 'undefined',
-          indexedDB: typeof indexedDB !== 'undefined',
+          v86Loaded: typeof window.V86 === 'function',
           wasm: typeof WebAssembly !== 'undefined',
+          worker: typeof Worker !== 'undefined',
+          indexedDB: typeof indexedDB !== 'undefined',
           sharedArrayBuffer: typeof SharedArrayBuffer !== 'undefined',
-          crossOriginIsolated: !!window.crossOriginIsolated,
         };
       }
 
-      const envInfo = detectEnvironment();
+      const envInfo = detectEnv();
 
       const state = {
-        apps: [],
-        activeAppId: null,
-        running: false,
+        emulator: null,
+        vmRunning: false,
         pseudoFs: false,
+        apkInfo: null,
+        localSnapMeta: null,
         logs: [],
-        lastParserMode: '대기',
-        settings: lsGet('droid32_mobile_cfg', {
-          sdk: '19',
-          abi: envInfo.os === 'Android' ? 'armeabi-v7a' : 'x86',
+        cfg: lsGet('droid32_v86_cfg', {
           theme: 'auto',
-          autoSave: true,
-          useWorker: true,
+          ramMb: envInfo.deviceType === 'Mobile' ? 512 : 768,
+          vgaMb: 16,
+          bootMode: 'cdrom',
+          wasmUrl: DEFAULTS.wasmUrl,
+          biosUrl: DEFAULTS.biosUrl,
+          vgaBiosUrl: DEFAULTS.vgaBiosUrl,
         }),
       };
 
-      const WORKER_SCRIPT = `
-        function findEOCD(bytes) {
-          const maxBack = Math.min(bytes.length, 65557);
-          for (let i = bytes.length - 22; i >= bytes.length - maxBack; i--) {
-            if (bytes[i] === 0x50 && bytes[i+1] === 0x4b && bytes[i+2] === 0x05 && bytes[i+3] === 0x06) return i;
-          }
-          return -1;
-        }
-        function readU16(b, o) { return b[o] | (b[o+1] << 8); }
-        function readU32(b, o) { return (b[o] | (b[o+1] << 8) | (b[o+2] << 16) | (b[o+3] << 24)) >>> 0; }
-        async function inflateRaw(slice) {
-          if (typeof DecompressionStream === 'undefined') throw new Error('DecompressionStream unsupported');
-          const ds = new DecompressionStream('deflate-raw');
-          const w = ds.writable.getWriter();
-          w.write(slice); w.close();
-          return new Uint8Array(await new Response(ds.readable).arrayBuffer());
-        }
-        function parseAXML(axml) {
-          const r = { packageName: null, versionName: null, minSdk: null, targetSdk: null, permissions: [] };
-          if (axml.length < 36) return r;
-          const v = new DataView(axml.buffer, axml.byteOffset, axml.byteLength);
-          if (v.getUint16(0, true) !== 0x0003) return r;
-          const pOff = v.getUint16(2, true);
-          if (pOff + 28 > axml.length || v.getUint16(pOff, true) !== 0x0001) return r;
-          const pSize = v.getUint32(pOff + 4, true);
-          const count = v.getUint32(pOff + 8, true);
-          const isUtf8 = (v.getUint32(pOff + 16, true) & 256) !== 0;
-          const sStart = pOff + v.getUint32(pOff + 20, true);
-          const d8 = new TextDecoder('utf-8'), d16 = new TextDecoder('utf-16le');
-          const strs = [];
-          for (let i = 0; i < Math.min(count, 600); i++) {
-            const op = pOff + 28 + i * 4;
-            if (op + 4 > axml.length) break;
-            let p = sStart + v.getUint32(op, true);
-            if (p >= axml.length) { strs.push(''); continue; }
-            try {
-              if (isUtf8) {
-                if (axml[p++] & 128) p++;
-                let bl = axml[p++]; if (bl & 128) bl = ((bl & 127) << 8) | axml[p++];
-                strs.push(d8.decode(axml.subarray(p, p + bl)));
-              } else {
-                let cl = v.getUint16(p, true); p += 2;
-                if (cl & 32768) { cl = ((cl & 32767) << 16) | v.getUint16(p, true); p += 2; }
-                strs.push(d16.decode(axml.subarray(p, p + cl * 2)));
-              }
-            } catch (e) { strs.push(''); }
-          }
-          let cur = pOff + pSize;
-          while (cur + 8 <= axml.length) {
-            const ct = v.getUint16(cur, true), cs = v.getUint32(cur + 4, true);
-            if (cs < 8 || cur + cs > axml.length) break;
-            if (ct === 0x0102 && cs >= 36) {
-              const el = strs[v.getUint32(cur + 20, true)] || '';
-              const as = v.getUint16(cur + 24, true), az = v.getUint16(cur + 26, true) || 20, ac = v.getUint16(cur + 28, true);
-              const ab = cur + 16 + as;
-              for (let a = 0; a < ac; a++) {
-                const ap = ab + a * az;
-                if (ap + 20 > cur + cs) break;
-                const an = strs[v.getUint32(ap + 4, true)] || '';
-                const rv = v.getUint32(ap + 8, true);
-                const dt = axml[ap + 15], dv = v.getUint32(ap + 16, true);
-                if (el === 'manifest' && an === 'package' && rv < strs.length) r.packageName = strs[rv];
-                if (el === 'manifest' && an === 'versionName') r.versionName = rv < strs.length ? strs[rv] : String(dv);
-                if (el === 'uses-sdk' && an === 'minSdkVersion' && (dt === 16 || dt === 17)) r.minSdk = dv;
-                if (el === 'uses-sdk' && an === 'targetSdkVersion' && (dt === 16 || dt === 17)) r.targetSdk = dv;
-                if (el === 'uses-permission' && an === 'name' && rv < strs.length && r.permissions.length < 10) r.permissions.push(strs[rv]);
-              }
-            }
-            cur += cs;
-          }
-          return r;
-        }
-        self.onmessage = async (e) => {
-          try {
-            const { buffer, fileName, fileSize } = e.data;
-            const bytes = new Uint8Array(buffer);
-            const eocd = findEOCD(bytes);
-            if (eocd === -1) throw new Error('유효한 APK(ZIP) 파일이 아닙니다.');
-            const entries = readU16(bytes, eocd + 10);
-            let ptr = readU32(bytes, eocd + 16);
-            const dec = new TextDecoder('utf-8');
-            const abis = new Set(), soFiles = [], dexFiles = [];
-            let hasManifest = false, mEntry = null, uncomp = 0;
-            for (let i = 0; i < entries && ptr + 46 <= bytes.length; i++) {
-              if (readU32(bytes, ptr) !== 0x02014b50) break;
-              const method = readU16(bytes, ptr + 10);
-              const compSize = readU32(bytes, ptr + 20);
-              const uSize = readU32(bytes, ptr + 24);
-              const nLen = readU16(bytes, ptr + 28);
-              const eLen = readU16(bytes, ptr + 30);
-              const cLen = readU16(bytes, ptr + 32);
-              const lOff = readU32(bytes, ptr + 42);
-              const name = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nLen));
-              uncomp += uSize;
-              if (name === 'AndroidManifest.xml') { hasManifest = true; mEntry = { method, compSize, lOff }; }
-              else if (/^classes\\d*\\.dex$/.test(name)) dexFiles.push(name);
-              else if (name.startsWith('lib/') && name.endsWith('.so')) {
-                const parts = name.split('/');
-                if (parts.length >= 3) { abis.add(parts[1]); soFiles.push(name); }
-              }
-              ptr += 46 + nLen + eLen + cLen;
-            }
-            let mf = { packageName: null, versionName: null, minSdk: null, targetSdk: null, permissions: [] };
-            if (mEntry && mEntry.lOff + 30 <= bytes.length && readU32(bytes, mEntry.lOff) === 0x04034b50) {
-              const ln = readU16(bytes, mEntry.lOff + 26), le = readU16(bytes, mEntry.lOff + 28);
-              const start = mEntry.lOff + 30 + ln + le;
-              const raw = bytes.subarray(start, start + mEntry.compSize);
-              try {
-                const axml = mEntry.method === 0 ? raw : await inflateRaw(raw);
-                mf = parseAXML(axml);
-              } catch (_) {}
-            }
-            const abiList = Array.from(abis);
-            const has32 = abiList.some(a => ['armeabi','armeabi-v7a','x86','mips'].includes(a));
-            const has64 = abiList.some(a => ['arm64-v8a','x86_64'].includes(a));
-            const verdict = has32 && !has64 ? '32-bit 전용' : has32 && has64 ? '32/64-bit 혼합' : has64 ? '64-bit 전용' : '순수 DEX';
-            self.postMessage({ ok: true, data: { fileName, fileSize, uncomp, entries, hasManifest, dexFiles, abis: abiList, soFiles: soFiles.slice(0, 60), mf, verdict } });
-          } catch (err) {
-            self.postMessage({ ok: false, error: err.message || String(err) });
-          }
-        };
-      `;
-
-      function parseApkInWorker(file) {
-        return new Promise((resolve, reject) => {
-          if (!state.settings.useWorker || typeof Worker === 'undefined' || typeof Blob === 'undefined') {
-            reject(new Error('WORKER_DISABLED')); return;
-          }
-          let worker;
-          try {
-            const blob = new Blob([WORKER_SCRIPT], { type: 'application/javascript' });
-            const url = URL.createObjectURL(blob);
-            worker = new Worker(url);
-            worker.onmessage = (e) => {
-              URL.revokeObjectURL(url); worker.terminate();
-              if (e.data.ok) resolve({ ...e.data.data, mode: 'Web Worker' });
-              else reject(new Error(e.data.error));
-            };
-            worker.onerror = () => {
-              URL.revokeObjectURL(url); worker.terminate();
-              reject(new Error('WORKER_FAIL'));
-            };
-            file.arrayBuffer().then((buffer) => {
-              worker.postMessage({ buffer, fileName: file.name, fileSize: file.size }, [buffer]);
-            }).catch(reject);
-          } catch (e) {
-            if (worker) worker.terminate();
-            reject(new Error('WORKER_FAIL'));
-          }
-        });
-      }
-
-      async function parseApkMainThread(file) {
-        const buf = await file.arrayBuffer();
-        const bytes = new Uint8Array(buf);
-        const maxBack = Math.min(bytes.length, 65557);
-        let eocd = -1;
-        for (let i = bytes.length - 22; i >= bytes.length - maxBack; i--) {
-          if (bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) { eocd = i; break; }
-        }
-        if (eocd === -1) throw new Error('유효한 APK(ZIP) 파일이 아닙니다.');
-        const u16 = (o) => bytes[o] | (bytes[o + 1] << 8);
-        const u32 = (o) => (bytes[o] | (bytes[o + 1] << 8) | (bytes[o + 2] << 16) | (bytes[o + 3] << 24)) >>> 0;
-        const entries = u16(eocd + 10);
-        let ptr = u32(eocd + 16);
-        const dec = new TextDecoder('utf-8');
-        const abis = new Set(), soFiles = [], dexFiles = [];
-        let hasManifest = false, uncomp = 0;
-        for (let i = 0; i < entries && ptr + 46 <= bytes.length; i++) {
-          if (u32(ptr) !== 0x02014b50) break;
-          uncomp += u32(ptr + 24);
-          const nLen = u16(ptr + 28), eLen = u16(ptr + 30), cLen = u16(ptr + 32);
-          const name = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nLen));
-          if (name === 'AndroidManifest.xml') hasManifest = true;
-          else if (/^classes\d*\.dex$/.test(name)) dexFiles.push(name);
-          else if (name.startsWith('lib/') && name.endsWith('.so')) {
-            const parts = name.split('/');
-            if (parts.length >= 3) { abis.add(parts[1]); soFiles.push(name); }
-          }
-          ptr += 46 + nLen + eLen + cLen;
-        }
-        const abiList = Array.from(abis);
-        const has32 = abiList.some((a) => ['armeabi', 'armeabi-v7a', 'x86', 'mips'].includes(a));
-        const has64 = abiList.some((a) => ['arm64-v8a', 'x86_64'].includes(a));
-        const verdict = has32 && !has64 ? '32-bit 전용' : has32 && has64 ? '32/64-bit 혼합' : has64 ? '64-bit 전용' : '순수 DEX';
-        return {
-          fileName: file.name, fileSize: file.size, uncomp, entries, hasManifest,
-          dexFiles, abis: abiList, soFiles: soFiles.slice(0, 60),
-          mf: { packageName: null, versionName: null, minSdk: null, targetSdk: null, permissions: [] },
-          verdict, mode: 'Main Thread',
-        };
-      }
-
-      async function handleApkFile(file) {
-        if (!file) return;
-        addLog(`파싱 시작: ${file.name}`);
-        try {
-          let parsed;
-          try { parsed = await parseApkInWorker(file); }
-          catch (e) {
-            if (e.message === 'WORKER_DISABLED' || e.message === 'WORKER_FAIL') parsed = await parseApkMainThread(file);
-            else throw e;
-          }
-          state.lastParserMode = parsed.mode;
-          const cleanName = file.name.replace(/\.(apk|zip)$/i, '');
-          const app = {
-            id: 'apk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            name: cleanName,
-            fileName: parsed.fileName,
-            sizeBytes: parsed.fileSize,
-            uncompressedBytes: parsed.uncomp,
-            entryCount: parsed.entries,
-            packageName: parsed.mf.packageName || `local.${cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '.')}`,
-            versionName: parsed.mf.versionName || '-',
-            minSdk: parsed.mf.minSdk,
-            targetSdk: parsed.mf.targetSdk,
-            permissions: parsed.mf.permissions,
-            hasManifest: parsed.hasManifest,
-            dexFiles: parsed.dexFiles,
-            abis: parsed.abis,
-            soFiles: parsed.soFiles,
-            verdict: parsed.verdict,
-            parserMode: parsed.mode,
-            progress: { stage: 1, score: 0 },
-            kv: { stage: '1', score: '0' },
-            snapshots: [],
-            lastSavedAt: new Date().toISOString(),
-          };
-          await dbPut(app);
-          state.apps.unshift(app);
-          state.activeAppId = app.id;
-          lsSet('droid32_last_id', app.id);
-          state.running = true;
-          addLog(`완료 (${parsed.mode}): ${app.packageName} / ${app.verdict}`);
-          toast(`${app.name} 로드됨 (${parsed.mode})`);
-          render();
-        } catch (err) {
-          addLog(`오류: ${err.message}`);
-          toast(err.message);
-        }
-      }
-
-      function escapeHtml(s) {
-        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      }
       function fmtBytes(n) {
         if (!n || n < 1024) return (n || 0) + ' B';
         if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
         return (n / 1048576).toFixed(2) + ' MB';
       }
+
+      function escapeHtml(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
       function addLog(msg) {
         const ts = new Date().toTimeString().slice(0, 8);
         state.logs.push(`[${ts}] ${msg}`);
         if (state.logs.length > 120) state.logs.shift();
-        renderLogs();
+        $('logBox').textContent = state.logs.join('\n');
+        $('logBox').scrollTop = $('logBox').scrollHeight;
       }
+
       function toast(msg) {
         const w = $('toastWrap');
         const el = document.createElement('div');
-        el.className = 'toast'; el.textContent = msg;
+        el.className = 'toast';
+        el.textContent = msg;
         w.appendChild(el);
-        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .2s'; setTimeout(() => el.remove(), 220); }, 2000);
-      }
-      function getActive() { return state.apps.find((a) => a.id === state.activeAppId) || null; }
-      function downloadJson(name, obj) {
-        const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = name;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-      async function copyText(text) {
-        try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); toast('복사했습니다.'); return; } } catch (e) {}
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); toast('복사했습니다.'); } catch (e) { toast('직접 복사해주세요.'); }
-        ta.remove();
+        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .2s'; setTimeout(() => el.remove(), 220); }, 2200);
       }
 
+      // ---------- Web Worker APK Parser ----------
+      const WORKER_SRC = `
+        function findEOCD(b){const m=Math.min(b.length,65557);for(let i=b.length-22;i>=b.length-m;i--){if(b[i]===80&&b[i+1]===75&&b[i+2]===5&&b[i+3]===6)return i;}return -1;}
+        const u16=(b,o)=>b[o]|(b[o+1]<<8);
+        const u32=(b,o)=>(b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24))>>>0;
+        async function inf(s){const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(s);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer());}
+        function axml(a){
+          const r={packageName:null,versionName:null,minSdk:null,targetSdk:null};
+          if(a.length<36)return r;
+          const v=new DataView(a.buffer,a.byteOffset,a.byteLength);
+          if(v.getUint16(0,true)!==3)return r;
+          const po=v.getUint16(2,true);
+          if(po+28>a.length||v.getUint16(po,true)!==1)return r;
+          const ps=v.getUint32(po+4,true),cnt=v.getUint32(po+8,true),utf8=(v.getUint32(po+16,true)&256)!==0,ss=po+v.getUint32(po+20,true);
+          const d8=new TextDecoder('utf-8'),d16=new TextDecoder('utf-16le'),strs=[];
+          for(let i=0;i<Math.min(cnt,600);i++){
+            const op=po+28+i*4;if(op+4>a.length)break;
+            let p=ss+v.getUint32(op,true);if(p>=a.length){strs.push('');continue;}
+            try{if(utf8){if(a[p++]&128)p++;let bl=a[p++];if(bl&128)bl=((bl&127)<<8)|a[p++];strs.push(d8.decode(a.subarray(p,p+bl)));}
+            else{let cl=v.getUint16(p,true);p+=2;if(cl&32768){cl=((cl&32767)<<16)|v.getUint16(p,true);p+=2;}strs.push(d16.decode(a.subarray(p,p+cl*2)));}}catch(e){strs.push('');}
+          }
+          let cur=po+ps;
+          while(cur+8<=a.length){
+            const ct=v.getUint16(cur,true),cs=v.getUint32(cur+4,true);if(cs<8||cur+cs>a.length)break;
+            if(ct===0x0102&&cs>=36){
+              const el=strs[v.getUint32(cur+20,true)]||'',as=v.getUint16(cur+24,true),az=v.getUint16(cur+26,true)||20,ac=v.getUint16(cur+28,true),ab=cur+16+as;
+              for(let i=0;i<ac;i++){
+                const ap=ab+i*az;if(ap+20>cur+cs)break;
+                const an=strs[v.getUint32(ap+4,true)]||'',rv=v.getUint32(ap+8,true),dt=a[ap+15],dv=v.getUint32(ap+16,true);
+                if(el==='manifest'&&an==='package'&&rv<strs.length)r.packageName=strs[rv];
+                if(el==='manifest'&&an==='versionName')r.versionName=rv<strs.length?strs[rv]:String(dv);
+                if(el==='uses-sdk'&&an==='minSdkVersion'&&(dt===16||dt===17))r.minSdk=dv;
+                if(el==='uses-sdk'&&an==='targetSdkVersion'&&(dt===16||dt===17))r.targetSdk=dv;
+              }
+            }
+            cur+=cs;
+          }
+          return r;
+        }
+        self.onmessage=async(e)=>{
+          try{
+            const {buffer,fileName,fileSize}=e.data;const b=new Uint8Array(buffer);
+            const eocd=findEOCD(b);if(eocd===-1)throw new Error('유효한 APK(ZIP) 파일이 아닙니다.');
+            const entries=u16(b,eocd+10);let ptr=u32(b,eocd+16);const dec=new TextDecoder('utf-8');
+            const abis=new Set(),soFiles=[],dexFiles=[];let me=null;
+            for(let i=0;i<entries&&ptr+46<=b.length;i++){
+              if(u32(b,ptr)!==0x02014b50)break;
+              const method=u16(b,ptr+10),cs=u32(b,ptr+20),nl=u16(b,ptr+28),el=u16(b,ptr+30),cl=u16(b,ptr+32),lo=u32(b,ptr+42);
+              const name=dec.decode(b.subarray(ptr+46,ptr+46+nl));
+              if(name==='AndroidManifest.xml')me={method,cs,lo};
+              else if(/^classes\\d*\\.dex$/.test(name))dexFiles.push(name);
+              else if(name.startsWith('lib/')&&name.endsWith('.so')){const p=name.split('/');if(p.length>=3){abis.add(p[1]);soFiles.push(name);}}
+              ptr+=46+nl+el+cl;
+            }
+            let mf={packageName:null,versionName:null,minSdk:null,targetSdk:null};
+            if(me&&me.lo+30<=b.length&&u32(b,me.lo)===0x04034b50){
+              const ln=u16(b,me.lo+26),le=u16(b,me.lo+28),st=me.lo+30+ln+le,raw=b.subarray(st,st+me.cs);
+              try{mf=axml(me.method===0?raw:await inf(raw));}catch(_){}
+            }
+            const abiList=Array.from(abis);
+            self.postMessage({ok:true,data:{fileName,fileSize,entries,dexFiles,abis:abiList,soFiles,mf}});
+          }catch(err){self.postMessage({ok:false,error:err.message});}
+        };
+      `;
+
+      function parseApk(file) {
+        return new Promise((resolve, reject) => {
+          if (typeof Worker === 'undefined') return reject(new Error('Web Worker 미지원'));
+          const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'application/javascript' }));
+          const w = new Worker(url);
+          w.onmessage = (e) => {
+            URL.revokeObjectURL(url); w.terminate();
+            if (e.data.ok) resolve(e.data.data);
+            else reject(new Error(e.data.error));
+          };
+          w.onerror = () => { URL.revokeObjectURL(url); w.terminate(); reject(new Error('Worker 실행 실패')); };
+          file.arrayBuffer().then((buffer) => w.postMessage({ buffer, fileName: file.name, fileSize: file.size }, [buffer])).catch(reject);
+        });
+      }
+
+      // ---------- Real v86 VM Boot & Snapshot Control ----------
+      function stopVm() {
+        if (state.emulator) {
+          try { state.emulator.destroy(); } catch (e) {}
+          state.emulator = null;
+        }
+        state.vmRunning = false;
+        $('screen_container').innerHTML = '<div></div><canvas style="display:none;"></canvas>';
+        addLog('v86 VM 종료됨');
+        render();
+      }
+
+      async function bootVm({ imageFile = null, stateBuffer = null } = {}) {
+        if (typeof window.V86 !== 'function') {
+          toast('v86 엔진(libv86.js)을 불러오지 못했습니다. 네트워크를 확인하세요.');
+          addLog('오류: window.V86 미로드');
+          return;
+        }
+        stopVm();
+        state.vmRunning = true;
+        render();
+        $('vmStatusText').textContent = stateBuffer ? 'RESTORING STATE...' : 'BOOTING v86...';
+        addLog(stateBuffer ? `스냅샷 복원 시작 (${fmtBytes(stateBuffer.byteLength)})` : `이미지 부팅 시작: ${imageFile?.name}`);
+
+        try {
+          const opts = {
+            wasm_path: state.cfg.wasmUrl,
+            memory_size: Number(state.cfg.ramMb) * 1024 * 1024,
+            vga_memory_size: Number(state.cfg.vgaMb) * 1024 * 1024,
+            screen_container: $('screen_container'),
+            bios: { url: state.cfg.biosUrl },
+            vga_bios: { url: state.cfg.vgaBiosUrl },
+            autostart: true,
+          };
+
+          if (imageFile) {
+            const buf = await imageFile.arrayBuffer();
+            const isImg = /\.img$/i.test(imageFile.name) || state.cfg.bootMode === 'hda';
+            if (isImg) opts.hda = { buffer: buf };
+            else opts.cdrom = { buffer: buf };
+          }
+          if (stateBuffer) {
+            opts.initial_state = { buffer: stateBuffer };
+          }
+
+          const emu = new window.V86(opts);
+          state.emulator = emu;
+
+          emu.add_listener('emulator-ready', () => {
+            $('vmStatusText').textContent = 'RUNNING · v86';
+            addLog('v86 에뮬레이터 준비 완료');
+            toast('VM이 시작되었습니다.');
+          });
+        } catch (err) {
+          addLog(`VM 시작 실패: ${err.message}`);
+          toast(`VM 시작 실패: ${err.message}`);
+          stopVm();
+        }
+      }
+
+      async function saveVmState(downloadFile = false) {
+        if (!state.emulator) return toast('실행 중인 VM이 없습니다.');
+        $('vmStatusText').textContent = 'SAVING STATE...';
+        try {
+          const buf = await state.emulator.save_state();
+          const savedAt = new Date().toISOString();
+          const ok = await saveSnapshotToDB({ id: 'latest', buffer: buf, size: buf.byteLength, savedAt });
+          state.localSnapMeta = { size: buf.byteLength, savedAt };
+          addLog(`VM 스냅샷 저장됨 (${fmtBytes(buf.byteLength)}, DB=${ok})`);
+
+          if (downloadFile) {
+            const blob = new Blob([buf], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'droid32-v86state.bin';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            toast('스냅샷 파일(.bin) 백업 완료');
+          } else {
+            toast(`로컬 저장 완료 (${fmtBytes(buf.byteLength)})`);
+          }
+        } catch (err) {
+          addLog(`스냅샷 저장 오류: ${err.message}`);
+          toast('스냅샷 저장에 실패했습니다.');
+        } finally {
+          $('vmStatusText').textContent = 'RUNNING · v86';
+          render();
+        }
+      }
+
+      // ---------- Fullscreen ----------
       function isNativeFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
       function toggleFullscreen() {
         const el = document.documentElement;
@@ -1071,9 +1035,7 @@ jobs:
             const p = req.call(el);
             if (p && p.catch) p.catch(() => { document.body.classList.add('pseudo-fullscreen'); state.pseudoFs = true; updateFsIcon(); });
           } catch (e) { document.body.classList.add('pseudo-fullscreen'); state.pseudoFs = true; }
-        } else {
-          document.body.classList.add('pseudo-fullscreen'); state.pseudoFs = true;
-        }
+        } else { document.body.classList.add('pseudo-fullscreen'); state.pseudoFs = true; }
         updateFsIcon();
       }
       function updateFsIcon() {
@@ -1085,147 +1047,102 @@ jobs:
       document.addEventListener('fullscreenchange', updateFsIcon);
       document.addEventListener('webkitfullscreenchange', updateFsIcon);
 
-      function renderLogs() {
-        const box = $('logBox');
-        box.textContent = state.logs.join('\n') || '로그 없음';
-        box.scrollTop = box.scrollHeight;
-      }
-
+      // ---------- Render ----------
       function render() {
         const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const resolvedTheme = state.settings.theme === 'auto' ? (sysDark ? 'dark' : 'light') : state.settings.theme;
-        document.documentElement.setAttribute('data-theme', resolvedTheme);
-        $('metaThemeColor').setAttribute('content', resolvedTheme === 'dark' ? '#0a0a0a' : '#f5f5f4');
-        const ti = $('themeIcon');
-        if (ti) {
-          ti.innerHTML = resolvedTheme === 'dark'
-            ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'
-            : '<circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>';
-        }
+        const resolved = state.cfg.theme === 'auto' ? (sysDark ? 'dark' : 'light') : state.cfg.theme;
+        document.documentElement.setAttribute('data-theme', resolved);
+        $('metaThemeColor').setAttribute('content', resolved === 'dark' ? '#0a0a0a' : '#f5f5f4');
+        $('themeIcon').innerHTML = resolved === 'dark'
+          ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'
+          : '<circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>';
 
-        const app = getActive();
-        const showRunner = state.running && !!app;
-        $('homeView').style.display = showRunner ? 'none' : 'flex';
-        $('runnerView').classList.toggle('active', showRunner);
-        $('homeEnvChip').textContent = `${envInfo.deviceType} · ${envInfo.os} · ${envInfo.workerSupport && state.settings.useWorker ? 'Worker ON' : 'Main Thread'}`;
+        $('homeView').style.display = state.vmRunning ? 'none' : 'flex';
+        $('runnerView').classList.toggle('active', state.vmRunning);
 
-        const savedSec = $('savedSection');
-        savedSec.classList.toggle('has-items', state.apps.length > 0);
-        $('savedCountText').textContent = `${state.apps.length}`;
-        $('savedList').innerHTML = state.apps.map((a) => `
-          <div class="app-row">
-            <div class="app-row-left">
-              <div class="app-avatar">${escapeHtml((a.name || 'A')[0].toUpperCase())}</div>
-              <div style="min-width:0;">
-                <div class="app-name">${escapeHtml(a.name)}</div>
-                <div class="app-meta">${escapeHtml(a.verdict)} · STAGE ${a.progress.stage}</div>
-              </div>
-            </div>
-            <div style="display:flex; gap:6px; flex-shrink:0;">
-              <button class="btn btn-primary btn-sm" data-launch="${a.id}" type="button">실행</button>
-              <button class="btn btn-sm" data-del="${a.id}" type="button">삭제</button>
-            </div>
-          </div>
-        `).join('');
+        $('homeEnvChip').textContent = `${envInfo.deviceType} · ${envInfo.os} · v86 ${typeof window.V86 === 'function' ? 'READY' : 'OFFLINE'}`;
 
-        $('savedList').querySelectorAll('[data-launch]').forEach((b) => {
-          b.addEventListener('click', () => {
-            state.activeAppId = b.getAttribute('data-launch');
-            lsSet('droid32_last_id', state.activeAppId);
-            state.running = true; addLog(`실행: ${getActive()?.packageName}`); render();
-          });
-        });
-        $('savedList').querySelectorAll('[data-del]').forEach((b) => {
-          b.addEventListener('click', async () => {
-            const id = b.getAttribute('data-del');
-            await dbDel(id);
-            state.apps = state.apps.filter((x) => x.id !== id);
-            if (state.activeAppId === id) { state.activeAppId = state.apps[0]?.id || null; state.running = false; }
-            toast('삭제되었습니다.'); render();
-          });
-        });
+        const hasSnap = !!state.localSnapMeta;
+        $('restoreLocalBtn').disabled = !hasSnap;
+        $('exportStateBtn').disabled = !hasSnap;
+        $('localSnapStatus').textContent = hasSnap
+          ? `저장됨 · ${fmtBytes(state.localSnapMeta.size)} (${new Date(state.localSnapMeta.savedAt).toLocaleString('ko-KR')})`
+          : '저장된 스냅샷 없음';
 
-        if (app) {
-          $('runPkgLabel').textContent = app.packageName;
-          $('runEnvBadge').textContent = `API ${state.settings.sdk} · ${state.settings.abi}`;
-          $('runTitle').textContent = app.name;
-          const b = [`<span class="badge">${escapeHtml(app.verdict)}</span>`];
-          if (app.minSdk) b.push(`<span class="badge">minSdk ${app.minSdk}</span>`);
-          b.push(`<span class="badge">${app.dexFiles.length} DEX</span>`);
-          if (app.soFiles.length) b.push(`<span class="badge">${app.soFiles.length} SO</span>`);
-          $('runBadges').innerHTML = b.join('');
-          $('runStageVal').textContent = `STAGE ${app.progress.stage}`;
-          $('runMetaVal').textContent = `SCORE ${app.progress.score} · SNAPSHOT ${(app.snapshots || []).length}`;
-          $('lastSavedLabel').textContent = `마지막 저장: ${app.lastSavedAt ? new Date(app.lastSavedAt).toLocaleTimeString('ko-KR') : '-'}`;
-        }
+        // APK summary
+        if (state.apkInfo) {
+          const a = state.apkInfo;
+          $('readySummary').style.display = 'flex';
+          $('apkSummaryName').textContent = a.fileName;
+          $('apkSummaryBadge').textContent = a.abis.length ? a.abis.join(', ') : '순수 DEX';
+          $('apkSummaryMeta').textContent = `${a.mf.packageName || '-'} · minSdk ${a.mf.minSdk ?? '-'} · ${a.soFiles.length} SO`;
 
-        $('sdkSelect').value = state.settings.sdk;
-        $('abiSelect').value = state.settings.abi;
-        $('autoSaveToggle').checked = !!state.settings.autoSave;
-        $('workerToggle').checked = !!state.settings.useWorker;
-
-        const eRows = [
-          ['기기 / OS', `${envInfo.deviceType} / ${envInfo.os}`],
-          ['브라우저', envInfo.browser],
-          ['뷰포트 / DPR', envInfo.viewport],
-          ['터치 입력', envInfo.touch ? '지원' : '미지원'],
-          ['Web Worker', envInfo.workerSupport ? '지원' : '미지원'],
-          ['최근 파싱 모드', state.lastParserMode],
-          ['IndexedDB', envInfo.indexedDB ? '지원' : '미지원'],
-          ['WebAssembly', envInfo.wasm ? '지원' : '미지원'],
-          ['SharedArrayBuffer', envInfo.sharedArrayBuffer ? '활성' : '비활성'],
-          ['crossOriginIsolated', envInfo.crossOriginIsolated ? 'true' : 'false'],
-        ];
-        $('detectedEnvBody').innerHTML = eRows.map(([k, v]) => `<tr><td style="color:var(--text-sec);">${k}</td><td class="mono" style="text-align:right;">${escapeHtml(v)}</td></tr>`).join('');
-
-        if (!app) {
-          $('apkDiagBody').innerHTML = `<tr><td style="color:var(--text-muted);">선택된 APK가 없습니다.</td></tr>`;
-          $('kvList').innerHTML = `<div style="font-size:12px; color:var(--text-muted);">선택된 앱 없음</div>`;
-        } else {
           const rows = [
-            ['패키지', app.packageName],
-            ['판정', app.verdict],
-            ['SDK (min/target)', `${app.minSdk ?? '-'} / ${app.targetSdk ?? '-'}`],
-            ['크기', fmtBytes(app.sizeBytes)],
-            ['ABI', app.abis.length ? app.abis.join(', ') : '없음'],
-            ['SO 수', `${app.soFiles.length}개`],
-            ['파싱 방식', app.parserMode || '-'],
+            ['파일명', a.fileName],
+            ['패키지', a.mf.packageName || '-'],
+            ['minSdk / targetSdk', `${a.mf.minSdk ?? '-'} / ${a.mf.targetSdk ?? '-'}`],
+            ['ABI', a.abis.length ? a.abis.join(', ') : '없음'],
+            ['DEX / SO', `${a.dexFiles.length} / ${a.soFiles.length}`],
+            ['크기', fmtBytes(a.fileSize)],
           ];
           $('apkDiagBody').innerHTML = rows.map(([k, v]) => `<tr><td style="color:var(--text-sec);">${k}</td><td class="mono" style="text-align:right; word-break:break-all;">${escapeHtml(v)}</td></tr>`).join('');
-
-          const kvs = Object.entries(app.kv || {});
-          $('kvList').innerHTML = kvs.length ? kvs.map(([k, v]) => `
-            <div class="kv-row">
-              <input class="input mono" value="${escapeHtml(k)}" readonly style="opacity:.8;" />
-              <input class="input mono" data-kv-edit="${escapeHtml(k)}" value="${escapeHtml(v)}" />
-              <button class="btn btn-sm" data-kv-del="${escapeHtml(k)}" type="button">삭제</button>
-            </div>
-          `).join('') : `<div style="font-size:12px; color:var(--text-muted);">저장된 키-값 없음</div>`;
-
-          $('kvList').querySelectorAll('[data-kv-edit]').forEach((inp) => {
-            inp.addEventListener('change', async (e) => {
-              app.kv[e.target.getAttribute('data-kv-edit')] = e.target.value;
-              app.lastSavedAt = new Date().toISOString();
-              if (state.settings.autoSave) await dbPut(app);
-              render();
-            });
-          });
-          $('kvList').querySelectorAll('[data-kv-del]').forEach((btn) => {
-            btn.addEventListener('click', async (e) => {
-              delete app.kv[e.target.getAttribute('data-kv-del')];
-              app.lastSavedAt = new Date().toISOString();
-              if (state.settings.autoSave) await dbPut(app);
-              render();
-            });
-          });
+          $('soListBox').textContent = a.soFiles.length ? a.soFiles.join('\n') : '네이티브 .so 없음';
         }
+
+        // Settings fields
+        $('ramSelect').value = String(state.cfg.ramMb);
+        $('vgaSelect').value = String(state.cfg.vgaMb);
+        $('bootModeSelect').value = state.cfg.bootMode;
+        $('wasmUrlInput').value = state.cfg.wasmUrl;
+        $('biosUrlInput').value = state.cfg.biosUrl;
+        $('vgaBiosUrlInput').value = state.cfg.vgaBiosUrl;
+
+        const envRows = [
+          ['기기 / OS', `${envInfo.deviceType} / ${envInfo.os}`],
+          ['브라우저', envInfo.browser],
+          ['뷰포트', envInfo.viewport],
+          ['v86 엔진', typeof window.V86 === 'function' ? '로드됨' : '미로드'],
+          ['WebAssembly', envInfo.wasm ? '지원' : '미지원'],
+          ['Web Worker', envInfo.worker ? '지원' : '미지원'],
+          ['IndexedDB', envInfo.indexedDB ? '지원' : '미지원'],
+        ];
+        $('detectedEnvBody').innerHTML = envRows.map(([k, v]) => `<tr><td style="color:var(--text-sec);">${k}</td><td class="mono" style="text-align:right;">${escapeHtml(v)}</td></tr>`).join('');
       }
 
-      $('brandHomeBtn').addEventListener('click', () => { state.running = false; render(); });
+      // ---------- Events ----------
+      function saveCfg() { lsSet('droid32_v86_cfg', state.cfg); render(); }
+
+      $('brandHomeBtn').addEventListener('click', () => {
+        if (state.vmRunning) {
+          $('homeView').style.display = 'flex';
+          $('runnerView').classList.remove('active');
+        }
+      });
+
+      $('themeToggleBtn').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        state.cfg.theme = cur === 'dark' ? 'light' : 'dark';
+        saveCfg();
+        toast(state.cfg.theme === 'dark' ? '다크 모노톤' : '라이트 모노톤');
+      });
+
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onSys = () => { if (state.cfg.theme === 'auto') render(); };
+        if (mq.addEventListener) mq.addEventListener('change', onSys);
+        else if (mq.addListener) mq.addListener(onSys);
+      }
+
       $('fullscreenBtn').addEventListener('click', toggleFullscreen);
       $('openSettingsBtn').addEventListener('click', () => $('settingsBackdrop').classList.add('open'));
       $('closeSettingsBtn').addEventListener('click', () => $('settingsBackdrop').classList.remove('open'));
       $('settingsBackdrop').addEventListener('click', (e) => { if (e.target === $('settingsBackdrop')) $('settingsBackdrop').classList.remove('open'); });
+
+      $('openDiagQuickBtn').addEventListener('click', () => {
+        $('settingsBackdrop').classList.add('open');
+        document.querySelectorAll('.d-tab').forEach((t) => t.classList.toggle('active', t.getAttribute('data-dtab') === 'diag'));
+        document.querySelectorAll('.d-panel').forEach((p) => p.classList.toggle('active', p.id === 'dpanel-diag'));
+      });
 
       document.querySelectorAll('.d-tab').forEach((t) => {
         t.addEventListener('click', () => {
@@ -1235,121 +1152,145 @@ jobs:
         });
       });
 
-      const apkInp = $('apkInput');
-      $('pickApkBtn').addEventListener('click', (e) => { e.stopPropagation(); apkInp.click(); });
-      $('dropzone').addEventListener('click', () => apkInp.click());
-      apkInp.addEventListener('change', (e) => { const f = e.target.files[0]; if (f) handleApkFile(f); apkInp.value = ''; });
+      // Image / Snapshot picker
+      const imgInp = $('imageInput');
+      $('pickImageBtn').addEventListener('click', (e) => { e.stopPropagation(); imgInp.click(); });
+      $('dropzone').addEventListener('click', () => imgInp.click());
+
+      async function handleBootFile(file) {
+        if (!file) return;
+        if (/\.(bin|zst)$/i.test(file.name)) {
+          const buf = await file.arrayBuffer();
+          bootVm({ stateBuffer: buf });
+        } else {
+          bootVm({ imageFile: file });
+        }
+      }
+
+      imgInp.addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (f) handleBootFile(f);
+        imgInp.value = '';
+      });
       $('dropzone').addEventListener('dragover', (e) => { e.preventDefault(); $('dropzone').classList.add('dragover'); });
       $('dropzone').addEventListener('dragleave', () => $('dropzone').classList.remove('dragover'));
-      $('dropzone').addEventListener('drop', (e) => { e.preventDefault(); $('dropzone').classList.remove('dragover'); const f = e.dataTransfer?.files?.[0]; if (f) handleApkFile(f); });
+      $('dropzone').addEventListener('drop', (e) => {
+        e.preventDefault(); $('dropzone').classList.remove('dragover');
+        const f = e.dataTransfer?.files?.[0];
+        if (!f) return;
+        if (/\.apk$/i.test(f.name)) handleApkSelect(f);
+        else handleBootFile(f);
+      });
 
-      const impInp = $('importInput');
-      $('importBtn').addEventListener('click', () => impInp.click());
-      impInp.addEventListener('change', async (e) => {
-        const f = e.target.files[0]; if (!f) return;
+      // APK analysis
+      const apkInp = $('apkInput');
+      $('pickApkBtn').addEventListener('click', () => apkInp.click());
+      async function handleApkSelect(file) {
         try {
-          const data = JSON.parse(await f.text());
-          const list = Array.isArray(data.apps) ? data.apps : [data];
-          for (const item of list) {
-            if (!item?.id || !item?.packageName) continue;
-            await dbPut(item);
-            const i = state.apps.findIndex((a) => a.id === item.id);
-            if (i >= 0) state.apps[i] = item; else state.apps.unshift(item);
+          const info = await parseApk(file);
+          state.apkInfo = info;
+          addLog(`APK 분석 완료: ${info.mf.packageName || info.fileName} (${info.abis.join(', ') || 'DEX'})`);
+          if (info.abis.includes('armeabi-v7a') && !info.abis.includes('x86')) {
+            toast('armeabi-v7a 감지: Android-x86의 Native Bridge(libhoudini)가 필요합니다.');
+          } else {
+            toast('APK 진단 완료');
           }
-          if (state.apps.length) state.activeAppId = state.apps[0].id;
-          toast(`${list.length}개 데이터 복원 완료`); addLog(`백업 복원: ${list.length}건`); render();
-        } catch (err) { toast('올바른 JSON 파일이 아닙니다.'); }
-        impInp.value = '';
-      });
-
-      $('backupBtn').addEventListener('click', () => {
-        if (!state.apps.length) return toast('백업할 데이터가 없습니다.');
-        downloadJson('droid32-backup.json', { version: 2, exportedAt: new Date().toISOString(), apps: state.apps });
-        toast('전체 백업 파일을 저장했습니다.');
-      });
-
-      $('stepBtn').addEventListener('click', async () => {
-        const app = getActive(); if (!app) return;
-        app.progress.stage += 1; app.progress.score += 100;
-        app.kv.stage = String(app.progress.stage); app.kv.score = String(app.progress.score);
-        app.lastSavedAt = new Date().toISOString();
-        if (state.settings.autoSave) await dbPut(app);
-        addLog(`진행 저장: STAGE ${app.progress.stage}`); render();
-      });
-
-      $('snapBtn').addEventListener('click', async () => {
-        const app = getActive(); if (!app) return;
-        app.snapshots = app.snapshots || [];
-        app.snapshots.push({ ts: new Date().toISOString(), stage: app.progress.stage, score: app.progress.score });
-        app.lastSavedAt = new Date().toISOString();
-        await dbPut(app); toast(`스냅샷 #${app.snapshots.length} 저장됨`); render();
-      });
-
-      $('exportOneBtn').addEventListener('click', () => {
-        const app = getActive(); if (!app) return;
-        downloadJson(`${app.packageName}.json`, app); toast('앱 데이터 백업 완료');
-      });
-
-      $('keyBack').addEventListener('click', () => { state.running = false; render(); });
-      $('keyHome').addEventListener('click', () => { state.running = false; render(); });
-      $('keyMenu').addEventListener('click', () => $('settingsBackdrop').classList.add('open'));
-
-      function saveCfg() { lsSet('droid32_mobile_cfg', state.settings); render(); }
-      $('sdkSelect').addEventListener('change', (e) => { state.settings.sdk = e.target.value; saveCfg(); });
-      $('abiSelect').addEventListener('change', (e) => { state.settings.abi = e.target.value; saveCfg(); });
-      $('themeToggleBtn').addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-theme') || 'light';
-        state.settings.theme = cur === 'dark' ? 'light' : 'dark';
-        saveCfg();
-        toast(state.settings.theme === 'dark' ? '다크 모노톤' : '라이트 모노톤');
-      });
-      if (window.matchMedia) {
-        const mq = window.matchMedia('(prefers-color-scheme: dark)');
-        const onSysTheme = () => { if (state.settings.theme === 'auto') render(); };
-        if (mq.addEventListener) mq.addEventListener('change', onSysTheme);
-        else if (mq.addListener) mq.addListener(onSysTheme);
+          render();
+        } catch (err) {
+          toast(err.message);
+          addLog(`APK 오류: ${err.message}`);
+        }
       }
-      $('autoSaveToggle').addEventListener('change', (e) => { state.settings.autoSave = e.target.checked; saveCfg(); });
-      $('workerToggle').addEventListener('change', (e) => { state.settings.useWorker = e.target.checked; saveCfg(); });
-
-      $('addDemoBtn').addEventListener('click', async () => {
-        const demo = {
-          id: 'demo_' + Date.now(), name: '레거시 노트 (ARMv7 데모)', fileName: 'legacy-notes.apk',
-          sizeBytes: 4281920, uncompressedBytes: 9120400, entryCount: 318,
-          packageName: 'org.legacy.notes32', versionName: '2.1.4', minSdk: 14, targetSdk: 19,
-          permissions: ['android.permission.WRITE_EXTERNAL_STORAGE'], hasManifest: true,
-          dexFiles: ['classes.dex'], abis: ['armeabi-v7a'], soFiles: ['lib/armeabi-v7a/libnotescore.so'],
-          verdict: '32-bit 전용', parserMode: 'Demo',
-          progress: { stage: 1, score: 0 }, kv: { stage: '1', score: '0' },
-          snapshots: [], lastSavedAt: new Date().toISOString(),
-        };
-        await dbPut(demo); state.apps.unshift(demo); state.activeAppId = demo.id; state.running = true;
-        $('settingsBackdrop').classList.remove('open'); toast('데모 샘플을 추가했습니다.'); render();
+      apkInp.addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (f) handleApkSelect(f);
+        apkInp.value = '';
       });
 
-      $('clearAllBtn').addEventListener('click', async () => {
-        await dbClear(); state.apps = []; state.activeAppId = null; state.running = false;
-        toast('로컬 저장소를 비웠습니다.'); render();
+      // Snapshot restore / import / export
+      $('restoreLocalBtn').addEventListener('click', async () => {
+        const snap = await loadSnapshotFromDB();
+        if (!snap?.buffer) return toast('저장된 스냅샷이 없습니다.');
+        bootVm({ stateBuffer: snap.buffer });
       });
 
-      $('addKvBtn').addEventListener('click', async () => {
-        const app = getActive(); if (!app) return toast('앱을 먼저 선택하세요.');
-        const k = $('kvKeyInput').value.trim(), v = $('kvValInput').value.trim();
-        if (!k) return;
-        app.kv[k] = v; app.lastSavedAt = new Date().toISOString();
-        await dbPut(app); $('kvKeyInput').value = ''; $('kvValInput').value = ''; render();
+      const stateInp = $('stateInput');
+      $('importStateBtn').addEventListener('click', () => stateInp.click());
+      stateInp.addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const buf = await f.arrayBuffer();
+        const savedAt = new Date().toISOString();
+        await saveSnapshotToDB({ id: 'latest', buffer: buf, size: buf.byteLength, savedAt });
+        state.localSnapMeta = { size: buf.byteLength, savedAt };
+        toast('스냅샷을 가져왔습니다. 이어하기로 부팅할 수 있습니다.');
+        render();
+        stateInp.value = '';
       });
 
-      $('clearLogBtn').addEventListener('click', () => { state.logs = []; renderLogs(); });
-      $('copyWorkflowBtn').addEventListener('click', () => copyText($('workflowCode').textContent));
+      $('exportStateBtn').addEventListener('click', async () => {
+        const snap = await loadSnapshotFromDB();
+        if (!snap?.buffer) return toast('내보낼 스냅샷이 없습니다.');
+        const blob = new Blob([snap.buffer], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'droid32-v86state.bin';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
 
+      // VM controls
+      $('vmSaveLocalBtn').addEventListener('click', () => saveVmState(false));
+      $('vmExportBtn').addEventListener('click', () => saveVmState(true));
+      $('vmStopBtn').addEventListener('click', stopVm);
+
+      $('vmSendCmdBtn').addEventListener('click', () => {
+        const txt = $('vmCmdInput').value;
+        if (!state.emulator || !txt) return;
+        state.emulator.keyboard_send_text(txt + '\n');
+        $('vmCmdInput').value = '';
+      });
+      $('vmKeyEsc').addEventListener('click', () => state.emulator?.keyboard_send_scancodes([0x01, 0x81]));
+      $('vmKeyEnter').addEventListener('click', () => state.emulator?.keyboard_send_scancodes([0x1c, 0x9c]));
+      $('vmKeyCad').addEventListener('click', () => state.emulator?.keyboard_send_scancodes([0x1d, 0x38, 0x53, 0xd3, 0xb8, 0x9d]));
+
+      // Settings listeners
+      $('ramSelect').addEventListener('change', (e) => { state.cfg.ramMb = Number(e.target.value); saveCfg(); });
+      $('vgaSelect').addEventListener('change', (e) => { state.cfg.vgaMb = Number(e.target.value); saveCfg(); });
+      $('bootModeSelect').addEventListener('change', (e) => { state.cfg.bootMode = e.target.value; saveCfg(); });
+      $('wasmUrlInput').addEventListener('change', (e) => { state.cfg.wasmUrl = e.target.value.trim(); saveCfg(); });
+      $('biosUrlInput').addEventListener('change', (e) => { state.cfg.biosUrl = e.target.value.trim(); saveCfg(); });
+      $('vgaBiosUrlInput').addEventListener('change', (e) => { state.cfg.vgaBiosUrl = e.target.value.trim(); saveCfg(); });
+      $('resetUrlsBtn').addEventListener('click', () => {
+        state.cfg.wasmUrl = DEFAULTS.wasmUrl;
+        state.cfg.biosUrl = DEFAULTS.biosUrl;
+        state.cfg.vgaBiosUrl = DEFAULTS.vgaBiosUrl;
+        saveCfg();
+        toast('기본 CDN 경로로 복원했습니다.');
+      });
+
+      $('clearSnapBtn').addEventListener('click', async () => {
+        await clearSnapshotFromDB();
+        state.localSnapMeta = null;
+        toast('로컬 스냅샷을 삭제했습니다.');
+        render();
+      });
+
+      $('clearLogBtn').addEventListener('click', () => { state.logs = []; $('logBox').textContent = ''; });
+      $('copyWorkflowBtn').addEventListener('click', async () => {
+        const text = $('workflowCode').textContent;
+        try { await navigator.clipboard.writeText(text); toast('복사했습니다.'); }
+        catch (e) {
+          const ta = document.createElement('textarea'); ta.value = text;
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); toast('복사했습니다.'); } catch (_) {}
+          ta.remove();
+        }
+      });
+
+      // Init
       async function init() {
         db = await openDB();
-        state.apps = await dbGetAll();
-        const lastId = lsGet('droid32_last_id', null);
-        if (lastId && state.apps.some((a) => a.id === lastId)) state.activeAppId = lastId;
-        else if (state.apps.length) state.activeAppId = state.apps[0].id;
-        addLog(`부팅 완료 · ${envInfo.deviceType}/${envInfo.os} · ${envInfo.browser}`);
+        const snap = await loadSnapshotFromDB();
+        if (snap) state.localSnapMeta = { size: snap.size, savedAt: snap.savedAt };
+        addLog(`초기화 완료 · ${envInfo.deviceType}/${envInfo.os} · v86=${typeof window.V86 === 'function'}`);
         render();
       }
       init();
